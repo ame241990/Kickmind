@@ -1005,10 +1005,16 @@ const Pitch = {
   },
 
   // Configurazione simmetrica 5 vs 5 (4+P - Futsal) per calcio d'inizio su dischetto (6,4)
-  buildKickoff(kickingTeam) {
-    const rCfg = RosterConfig.load();
+  buildKickoff(kickingTeam, existingPlayers = null) {
+    const existingById = existingPlayers
+      ? Object.fromEntries(existingPlayers.map(pl => [pl.id, pl]))
+      : null;
+    const rCfg = existingById ? null : RosterConfig.load();
     const mk = (id, team, isGK, r, c) => {
-      const spec = RosterConfig.sanitize(id, rCfg[id]);
+      const prev = existingById && existingById[id];
+      const spec = prev
+        ? { stars: prev.stars, arch: prev.arch, trait: prev.trait }
+        : RosterConfig.sanitize(id, rCfg[id]);
       return { id, team, isGK, r, c, actions: 0, ballMoves: 0, stars: spec.stars, arch: spec.arch, trait: spec.trait };
     };
     const players = [
@@ -2872,7 +2878,7 @@ const Game = {
         }
         this.logAction(`${label} [${act.prob}%${malus}${gkStatus}] => GOL! (${sc})`);
         s.status = `GOOOL! Segna ${p.id}! Risultato: ${sc}`;
-        const kickSetup = Pitch.buildKickoff(oppTeam);
+        const kickSetup = Pitch.buildKickoff(oppTeam, s.players);
         s.players = kickSetup.players;
         s.ball = kickSetup.ball;
         s.isKickoff = true;
