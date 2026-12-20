@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Kickmind (Campo 9x13 v38 — Online 1v1 Supabase)</title>
+<title>Kickmind (Campo 9x13 v39 — Libero, 1 Mov. Senza Palla, Immunità Portiere)</title>
 <style>
   :root {
     --bg: #0f172a;
@@ -689,7 +689,7 @@
     <div class="modal-body">
       <p><strong>1. Struttura & Modalità:</strong> Partita <strong>5 vs 5</strong> (4+P - Futsal, schema a rombo 1-2-1) su campo <strong>9×13</strong> da <strong>30 turni totali</strong> (15 a testa, 0'–90'). Ogni turno hai <strong>4 azioni</strong> (max <strong>2 azioni</strong> per singolo giocatore). Scegli tra <strong>Bot</strong> (IA Esperto) e <strong>2 Giocatori</strong> sullo stesso dispositivo.</p>
       <p><strong>2. Calcio d'Inizio Simmetrico:</strong> Chi batte parte dal dischetto centrale <code>(6,4)</code> e può eseguire solo un <strong>Passaggio diretto (1–5)</strong> o un <strong>Filtrante (3–5)</strong> dentro la propria metà campo.</p>
-      <p><strong>3. Movimento & Raccolta con Stop sul Pallone:</strong> <strong>Con palla al piede</strong> fino a <strong>2 passi</strong> liberi (<strong>max 1 movimento con palla per turno</strong> per giocatore); <strong>senza palla</strong> fino a <strong>3 passi</strong> liberi su caselle vuote. Se raggiungi la casella della palla vagante (al 1°, 2° o 3° passo), <strong>raccogli il pallone e ti fermi lì</strong> (controllo orientato: 0 passi residui in quell'azione, casella evidenziata con <strong>pallino dorato</strong>).</p>
+      <p><strong>3. Movimento & Raccolta con Stop sul Pallone:</strong> <strong>Con palla al piede</strong> fino a <strong>2 passi</strong> liberi (<strong>max 1 movimento con palla per turno</strong> per giocatore); <strong>senza palla</strong> fino a <strong>3 passi</strong> liberi su caselle vuote (<strong>max 1 movimento senza palla per turno</strong> per giocatore). Se raggiungi la casella della palla vagante (al 1°, 2° o 3° passo), <strong>raccogli il pallone e ti fermi lì</strong> (controllo orientato: 0 passi residui in quell'azione, casella evidenziata con <strong>pallino dorato</strong>).</p>
       <p><strong>4. Passaggi & Filtranti (8 Direzioni Rettilinee):</strong> Consentiti lungo le 8 direzioni rettilinee pure (orizzontale, verticale, diagonale pura) con traiettoria libera: <strong>Passaggio diretto (1–5 caselle)</strong> su compagno o <strong>Filtrante (3–5 caselle)</strong> su casella vuota (escluse le porte). Il <strong>portiere nella propria area 3×2</strong> può rilanciare lungo fino a <strong>7 caselle</strong>. Tocca il portatore per deselezionarlo e spostare altri compagni.</p>
       <p><strong>5. Tiri, Porte Riservate & Anti-Catenaccio:</strong></p>
       <ul>
@@ -698,11 +698,11 @@
         <li><strong>Tiro a Giro dal Limite dell'Area (1 casella fuori area 3×2):</strong> <strong>44%</strong> di base (<strong>75%</strong> a porta sguarnita), chiude il turno.</li>
         <li><strong>Tiro da Fuori (2 caselle fuori area 3×2, linea sgombra verso la porta):</strong> <strong>20%</strong> di base (<strong>50%</strong> a porta sguarnita), chiude il turno.</li>
         <li><strong>Malus Marcatura:</strong> <strong>-15%</strong> per ogni difensore avversario limitrofo al tiratore (minimo 10%).</li>
-        <li><strong>Anti-Catenaccio & Contrasto con Raddoppio:</strong> Max <strong>2 difensori</strong> di movimento nella propria area 3×2 (oltre al portiere); contrasto al <strong>40%</strong> di base + <strong>15%</strong> per ogni altro compagno adiacente al portatore avversario + <strong>25%</strong> se il portiere contrasta nella propria area 3×2 (fino a 85%); dal <strong>2° contrasto di squadra nello stesso turno</strong>, la probabilità viene <strong>dimezzata</strong>.</li>
+        <li><strong>Anti-Catenaccio & Contrasto con Raddoppio:</strong> Max <strong>2 difensori</strong> di movimento nella propria area 3×2 (oltre al portiere); contrasto al <strong>40%</strong> di base + <strong>15%</strong> per ogni altro compagno adiacente al portatore avversario + <strong>25%</strong> se il portiere contrasta nella propria area 3×2 (fino a 85%); dal <strong>2° contrasto di squadra nello stesso turno</strong>, la probabilità viene <strong>dimezzata</strong>. Se il <strong>portiere vince un contrasto</strong>, diventa immune ai contrasti avversari finché non muove/passa o fino alla fine del turno avversario successivo.</li>
       </ul>
       <p><strong>6. Archetipi Chiusi (2★–3★) & Tratti Situazionali (4★–5★):</strong></p>
       <ul>
-        <li><strong>2★ Base / 3★ Master (Archetipo Chiuso):</strong> <em>Rapace d'Area</em> (+15/+25% tiro in area, -15/-25% contrasti), <em>Piedi Fatati</em> (+1 casella passaggi/filtranti, filtranti ignorano 1 avversario ortogonale; a 3★ anche diagonale, -10/-15% contrasti), <em>Cagnaccio</em> (+15/+25% contrasti propria metà, -20/-30% tiro), <em>Freccia</em> (+1 passo senza palla; a 3★ anche con palla, -10/-15% contrasti e +25% contrasto avversario se raddoppiato), <em>Armadio</em> (marcatura -25/-35% al tiro e -10/-15% contrasti subiti; max 1 passo con palla, a 3★ passaggi max 3 caselle), <em>Cecchino</em> (+9/+15% tiro da fuori, -15/-25% contrasti propria metà), <em>Boa</em> (annulla 1 raddoppio; a 3★ annulla 2 raddoppi, max 3 passi senza palla a 2★ e 2 passi a 3★), <em>Gatto tra i Pali</em> (+7/+13% parata in area, rinvio max 5/4 caselle), <em>Portiere Volante</em> (rilancio +1/+2 caselle, -4/-8% parata da fuori).</li>
+        <li><strong>2★ Base / 3★ Master (Archetipo Chiuso):</strong> <em>Rapace d'Area</em> (+15/+25% tiro in area, -15/-25% contrasti), <em>Libero</em> (-20%/-25% prob. contrasto avversario nella propria metà campo, -20%/-25% su tutti i tiri ovunque), <em>Cagnaccio</em> (+15/+25% contrasti propria metà, -20/-30% tiro), <em>Freccia</em> (+1 passo senza palla; a 3★ anche con palla, -10/-15% contrasti e +25% contrasto avversario se raddoppiato), <em>Armadio</em> (marcatura -25/-35% al tiro e -10/-15% contrasti subiti; max 1 passo con palla, a 3★ passaggi max 3 caselle), <em>Cecchino</em> (+9/+15% tiro da fuori, -15/-25% contrasti propria metà), <em>Boa</em> (annulla 1 raddoppio; a 3★ annulla 2 raddoppi, max 3 passi senza palla a 2★ e 2 passi a 3★), <em>Gatto tra i Pali</em> (+7/+13% parata in area, rinvio max 5/4 caselle), <em>Portiere Volante</em> (rilancio +1/+2 caselle, -4/-8% parata da fuori).</li>
         <li><strong>4★ Fuoriclasse / 5★ Bandiera (Tratto Situazionale):</strong> <em>Instancabile</em> (-25/-50% consumo stamina post-gara), <em>Uomo Derby</em> (+10/+20% tiro/contrasto ultimi 3 turni, -5% primi 3 turni), <em>Cuore d'Oro</em> (+10/+20% tiro/contrasto se in svantaggio, -10% se in vantaggio), <em>Capitano</em> (+4/+7% contrasto a tutti i compagni in campo, -12% tiro personale), <em>Sangue Freddo</em> (+10/+20% tiro se libero, -15% tiro se marcato).</li>
       </ul>
     </div>
@@ -825,9 +825,9 @@ const ARCHETYPES = {
     id: 'RAPACE', name: "Rapace d'Area", short: 'RAP', role: 'outfield',
     desc: 'Bonus: +15% (3★: +25%) tiro in area 3×2. Malus: -15% (3★: -25%) in tutti i contrasti.'
   },
-  PIEDI_FATATI: {
-    id: 'PIEDI_FATATI', name: 'Piedi Fatati', short: 'FAT', role: 'outfield',
-    desc: 'Bonus: +1 casella passaggi/filtranti (6 max); filtranti ignorano 1 avversario ortogonale (3★: anche diagonale). Malus: -10% (3★: -15%) contrasti.'
+  LIBERO: {
+    id: 'LIBERO', name: 'Libero', short: 'LIB', role: 'outfield',
+    desc: 'Bonus: -20% (3★: -25%) prob. contrasto avversario quando subisce contrasto nella propria metà campo. Malus: -20% (3★: -25%) su tutti i tiri ovunque.'
   },
   CAGNACCIO: {
     id: 'CAGNACCIO', name: 'Cagnaccio', short: 'CAG', role: 'outfield',
@@ -888,7 +888,7 @@ const RosterConfig = {
     return {
       PR: { stars: 3, arch: 'GATTO', trait: 'NONE' },
       R1: { stars: 4, arch: 'CAGNACCIO', trait: 'CAPITANO' },
-      R2: { stars: 3, arch: 'PIEDI_FATATI', trait: 'NONE' },
+      R2: { stars: 3, arch: 'LIBERO', trait: 'NONE' },
       R3: { stars: 4, arch: 'FRECCIA', trait: 'UOMO_DERBY' },
       R4: { stars: 5, arch: 'RAPACE', trait: 'SANGUE_FREDDO' },
 
@@ -896,7 +896,7 @@ const RosterConfig = {
       B1: { stars: 4, arch: 'ARMADIO', trait: 'CUORE_ORO' },
       B2: { stars: 3, arch: 'CECCHINO', trait: 'NONE' },
       B3: { stars: 4, arch: 'BOA', trait: 'INSTANCABILE' },
-      B4: { stars: 5, arch: 'PIEDI_FATATI', trait: 'UOMO_DERBY' }
+      B4: { stars: 5, arch: 'LIBERO', trait: 'UOMO_DERBY' }
     };
   },
 
@@ -921,6 +921,7 @@ const RosterConfig = {
     const isGK = (id === 'PR' || id === 'PB');
     const stars = Math.max(1, Math.min(5, Number(entry?.stars) || 1));
     let arch = entry?.arch || 'NONE';
+    if (arch === 'PIEDI_FATATI') arch = 'LIBERO';
     if (stars < 2 || !ARCHETYPES[arch]) arch = 'NONE';
     if (arch !== 'NONE') {
       if (isGK && ARCHETYPES[arch].role !== 'gk') arch = 'GATTO';
@@ -1016,7 +1017,7 @@ const Pitch = {
       const spec = prev
         ? { stars: prev.stars, arch: prev.arch, trait: prev.trait }
         : RosterConfig.sanitize(id, rCfg[id]);
-      return { id, team, isGK, r, c, actions: 0, ballMoves: 0, stars: spec.stars, arch: spec.arch, trait: spec.trait };
+      return { id, team, isGK, r, c, actions: 0, ballMoves: 0, offBallMoves: 0, gkImmune: false, stars: spec.stars, arch: spec.arch, trait: spec.trait };
     };
     const players = [
       mk('PB', 'blue', true,  0,  4),
@@ -1189,6 +1190,11 @@ const Rules = {
       prob -= m;
       notes.push(`-${m}% Cagnaccio`);
     }
+    if (this.hasArch(shooter, 'LIBERO')) {
+      const m = this.isMaster(shooter) ? 25 : 20;
+      prob -= m;
+      notes.push(`-${m}% Libero`);
+    }
 
     // 2. Archetipo Portiere Avversario (se sulla linea di porta, senza bonus parata al Volante)
     const goalR = shooter.team === 'red' ? 0 : 12;
@@ -1303,7 +1309,6 @@ const Rules = {
         return 7;
       }
       if (this.hasArch(pl, 'ARMADIO') && this.isMaster(pl)) return 3;
-      if (this.hasArch(pl, 'PIEDI_FATATI')) return 6;
       return 5;
     };
 
@@ -1319,8 +1324,8 @@ const Rules = {
       }
     };
 
-    const throughBypass = this.hasArch(p, 'PIEDI_FATATI') ? 1 : 0;
-    const throughDiagBypass = this.hasArch(p, 'PIEDI_FATATI') && this.isMaster(p);
+    const throughBypass = 0;
+    const throughDiagBypass = false;
 
     // Calcio d'inizio: solo passaggio diretto o filtrante nella propria metà campo
     if (s.isKickoff) {
@@ -1349,11 +1354,13 @@ const Rules = {
 
     // 1. Movimento tramite BFS con passi modulati dagli Archetipi (Freccia, Armadio, Boa)
     const canMoveWithBall = !hasBall || (p.ballMoves || 0) < 1;
+    const canMoveWithoutBall = hasBall || (p.offBallMoves || 0) < 1;
+    const canMove = hasBall ? canMoveWithBall : canMoveWithoutBall;
     const maxSteps = getMaxMoveSteps(p, hasBall);
     const startingInOwnArea = !p.isGK && Pitch.isOwnArea(p.team, p.r, p.c);
     const areaFullForEntry = !p.isGK && !startingInOwnArea && (this.countDefendersInOwnArea(s, p.team) >= 2);
 
-    const queue = canMoveWithBall ? [{ r: p.r, c: p.c, steps: 0, pickupVia: null, stopsOnBall: false }] : [];
+    const queue = canMove ? [{ r: p.r, c: p.c, steps: 0, pickupVia: null, stopsOnBall: false }] : [];
     const visitedStates = new Set([`${p.r},${p.c},0`]);
 
     while (queue.length > 0) {
@@ -1457,7 +1464,7 @@ const Rules = {
     // 4. Contrasto con Supporto + Archetipi (Boa, Freccia, Cagnaccio, Rapace, Piedi Fatati, Cecchino) + Tratti (Capitano, Uomo Derby, Cuore d'Oro)
     if (!hasBall && s.ball.holderId) {
       const holder = this.getPlayerById(s, s.ball.holderId);
-      if (holder && holder.team !== p.team && Pitch.chebyshev(p.r, p.c, holder.r, holder.c) === 1) {
+      if (holder && holder.team !== p.team && !(holder.isGK && holder.gkImmune) && Pitch.chebyshev(p.r, p.c, holder.r, holder.c) === 1) {
         const totalAdjMates = s.players.filter(
           pl => pl.team === p.team && Pitch.chebyshev(pl.r, pl.c, holder.r, holder.c) === 1
         ).length;
@@ -1485,6 +1492,13 @@ const Rules = {
           tackleNotes.push(`-${armRes}% Armadio (difesa palla)`);
         }
 
+        // Resistenza del Libero nei contrasti subiti nella propria metà campo (-20% / -25%)
+        if (this.hasArch(holder, 'LIBERO') && Pitch.isOwnHalf(holder.team, holder.r)) {
+          const libRes = this.isMaster(holder) ? 25 : 20;
+          rawProb -= libRes;
+          tackleNotes.push(`-${libRes}% Libero (metà dif.)`);
+        }
+
         if (frecciaDoubleVuln) {
           rawProb += 25;
           tackleNotes.push('+25% Freccia raddoppiata');
@@ -1501,7 +1515,7 @@ const Rules = {
           rawProb -= m;
           tackleNotes.push(`-${m}% Cecchino`);
         }
-        if (this.hasArch(p, 'RAPACE') || this.hasArch(p, 'PIEDI_FATATI') || this.hasArch(p, 'FRECCIA')) {
+        if (this.hasArch(p, 'RAPACE') || this.hasArch(p, 'FRECCIA')) {
           const m = this.isMaster(p) ? 15 : 10;
           const archLabel = ARCHETYPES[p.arch].name;
           rawProb -= m;
@@ -2206,7 +2220,7 @@ const BotAI = {
     simR.actionsLeft = 2;
     simR.turnTackles = 0;
     simR.isKickoff = false;
-    simR.players.forEach(pl => { pl.actions = 0; pl.ballMoves = 0; });
+    simR.players.forEach(pl => { pl.actions = 0; pl.ballMoves = 0; pl.offBallMoves = 0; });
 
     let maxDanger = 0;
     for (const rp of simR.players.filter(p => p.team === 'red')) {
@@ -2399,17 +2413,21 @@ const BotAI = {
 
       if (hadBall) {
         simP.ballMoves = (simP.ballMoves || 0) + 1;
+        simP.gkImmune = false;
         sim.ball.r = act.r;
         sim.ball.c = act.c;
         if (Pitch.isRedArea(act.r, act.c)) eventBonus += 75;
-      } else if (act.pickupVia) {
+      } else {
+        simP.offBallMoves = (simP.offBallMoves || 0) + 1;
+        if (act.pickupVia) {
         sim.ball.holderId = simP.id;
         sim.ball.r = act.r;
         sim.ball.c = act.c;
-        eventBonus += 240; // Raccolta palla vagante / filtrante!
-      } else {
-        // Penalizza muovere due volte lo stesso giocatore senza palla se non raccoglie
-        if (simP.actions === 2) eventBonus -= 22;
+          eventBonus += 240; // Raccolta palla vagante / filtrante!
+        } else {
+          // Penalizza muovere due volte lo stesso giocatore senza palla se non raccoglie
+          if (simP.actions === 2) eventBonus -= 22;
+        }
       }
     } else if (act.type === 'pass') {
       const mate = Rules.getPlayerById(sim, act.toId);
@@ -2461,6 +2479,7 @@ const BotAI = {
         sim.ball.holderId = simP.id;
         sim.ball.r = simP.r;
         sim.ball.c = simP.c;
+        if (simP.isGK) simP.gkImmune = true;
       } else {
         // Contrasto isolato al 40%: sconsigliato se è ancora possibile portare un compagno in raddoppio!
         const canStillDouble = sim.actionsLeft >= 1 && sim.players.some(
@@ -2800,20 +2819,25 @@ const Game = {
       let note = hadBall ? '[Con palla]' : '[Senza palla]';
       if (hadBall) {
         p.ballMoves = (p.ballMoves || 0) + 1;
+        p.gkImmune = false;
         s.ball.r = p.r;
         s.ball.c = p.c;
-      } else if (act.pickupVia) {
+      } else {
+        p.offBallMoves = (p.offBallMoves || 0) + 1;
+        if (act.pickupVia) {
         s.ball.holderId = p.id;
         s.ball.r = p.r;
         s.ball.c = p.c;
-        note = act.stopsOnBall
-          ? '[Senza palla, raccoglie pallone]'
-          : `[Raccolta in corsa via (${act.pickupVia.r},${act.pickupVia.c})!]`;
+          note = act.stopsOnBall
+            ? '[Senza palla, raccoglie pallone]'
+            : `[Raccolta in corsa via (${act.pickupVia.r},${act.pickupVia.c})!]`;
+        }
       }
       const areaNote = (s.ball.holderId === p.id && Pitch.isOppArea(p.team, p.r, p.c)) ? ' -> Entra in area 3x2!' : '';
       this.logAction(`${p.id} (${act.r},${act.c}) ${note}${areaNote}`);
       s.status = `${p.id} si sposta in (${act.r},${act.c}) ${note}${areaNote}`;
     } else if (act.type === 'pass') {
+      p.gkImmune = false;
       const mate = Rules.getPlayerById(s, act.toId);
       s.stats[p.team].passes += 1;
       s.lastPasserId = p.id;
@@ -2826,13 +2850,13 @@ const Game = {
       s.status = `Passaggio di ${p.id} per ${mate.id} in (${mate.r},${mate.c}).`;
       s.selectedId = mate.id;
     } else if (act.type === 'through') {
+      p.gkImmune = false;
       s.stats[p.team].throughs += 1;
       s.ball.holderId = null;
       s.ball.r = act.r;
       s.ball.c = act.c;
       const kickNote = wasKick ? ' [Kickoff]' : '';
-      const bypassNote = act.bypassed ? ' [Piedi Fatati]' : '';
-      this.logAction(`FILTRANTE ${p.id} (${p.r},${p.c}) -> (${act.r},${act.c})${kickNote}${bypassNote}`);
+      this.logAction(`FILTRANTE ${p.id} (${p.r},${p.c}) -> (${act.r},${act.c})${kickNote}`);
       s.status = `Filtrante di ${p.id} nello spazio (${act.r},${act.c})!`;
     } else if (act.type === 'tackle') {
       s.turnTackles = (s.turnTackles || 0) + 1;
@@ -2844,13 +2868,19 @@ const Game = {
         s.ball.holderId = p.id;
         s.ball.r = p.r;
         s.ball.c = p.c;
-        this.logAction(`CONTRASTO ${p.id} (${p.r},${p.c}) vs ${target.id} (${target.r},${target.c}) [${act.prob}%${modStr}] => VINTO! (${p.id} ruba palla)`);
-        s.status = `Contrasto vinto (${act.prob}%)! ${p.id} ruba palla a ${target.id}!`;
+        let immuneNote = '';
+        if (p.isGK) {
+          p.gkImmune = true;
+          immuneNote = ' [Portiere immune ai contrasti]';
+        }
+        this.logAction(`CONTRASTO ${p.id} (${p.r},${p.c}) vs ${target.id} (${target.r},${target.c}) [${act.prob}%${modStr}] => VINTO! (${p.id} ruba palla)${immuneNote}`);
+        s.status = `Contrasto vinto (${act.prob}%)! ${p.id} ruba palla a ${target.id}!${p.isGK ? ' (Immunità attiva)' : ''}`;
       } else {
         this.logAction(`CONTRASTO ${p.id} (${p.r},${p.c}) vs ${target.id} (${target.r},${target.c}) [${act.prob}%${modStr}] => PERSO`);
         s.status = `Contrasto fallito (${act.prob}%): ${target.id} mantiene il possesso.`;
       }
     } else if (act.type === 'shoot_area' || act.type === 'shoot_curve' || act.type === 'shoot_long') {
+      p.gkImmune = false;
       const oppTeam = p.team === 'red' ? 'blue' : 'red';
       s.stats[p.team].shots += 1;
       if (act.type === 'shoot_area') s.stats[p.team].shotsArea += 1;
@@ -2979,7 +3009,7 @@ const Game = {
     s.actionsLeft = CONFIG.ACTIONS_PER_TURN;
     s.turnTackles = 0;
     s.lastPasserId = null;
-    s.players.forEach(pl => { pl.actions = 0; pl.ballMoves = 0; });
+    s.players.forEach(pl => { pl.actions = 0; pl.ballMoves = 0; pl.offBallMoves = 0; if (pl.team === s.activeTeam) pl.gkImmune = false; });
 
     if (Net.isOnline()) {
       const holder = s.ball.holderId ? Rules.getPlayerById(s, s.ball.holderId) : null;
@@ -3531,7 +3561,7 @@ const UI = {
 
   applyRosterPreset(mode) {
     const ids = ['PR', 'R1', 'R2', 'R3', 'R4', 'PB', 'B1', 'B2', 'B3', 'B4'];
-    const outfieldArchs = ['RAPACE', 'PIEDI_FATATI', 'CAGNACCIO', 'FRECCIA', 'ARMADIO', 'CECCHINO', 'BOA'];
+    const outfieldArchs = ['RAPACE', 'LIBERO', 'CAGNACCIO', 'FRECCIA', 'ARMADIO', 'CECCHINO', 'BOA'];
     const gkArchs = ['GATTO', 'VOLANTE'];
     const traitKeys = ['INSTANCABILE', 'UOMO_DERBY', 'CUORE_ORO', 'CAPITANO', 'SANGUE_FREDDO'];
     const draft = {};
@@ -3540,7 +3570,7 @@ const UI = {
     } else if (mode === 'mixed3') {
       draft.PR = { stars: 3, arch: 'GATTO', trait: 'NONE' };
       draft.R1 = { stars: 3, arch: 'CAGNACCIO', trait: 'NONE' };
-      draft.R2 = { stars: 3, arch: 'PIEDI_FATATI', trait: 'NONE' };
+      draft.R2 = { stars: 3, arch: 'LIBERO', trait: 'NONE' };
       draft.R3 = { stars: 3, arch: 'FRECCIA', trait: 'NONE' };
       draft.R4 = { stars: 3, arch: 'RAPACE', trait: 'NONE' };
       draft.PB = { stars: 3, arch: 'VOLANTE', trait: 'NONE' };
