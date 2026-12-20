@@ -657,7 +657,7 @@
     <div class="end-comment-box" id="endGameComment"></div>
     <div class="end-btn-row">
       <button class="btn-log" onclick="UI.closeModal('endGameModal'); UI.openModal('logModal')">📋 Vedi Log</button>
-      <button class="btn-reset" onclick="UI.reset()">🔄 Nuova Partita</button>
+      <button class="btn-reset" id="btnEndRematch" onclick="UI.rematch()">🔄 Rivincita</button>
     </div>
   </div>
 </div>
@@ -790,6 +790,7 @@
       </div>
       <div style="display:flex; flex-direction:column; gap:8px;">
         <button class="btn-ai" id="btnCreateOnline" style="background:#059669; width:100%; justify-content:center; padding:10px;" onclick="Net.createOnlineMatch()">🚀 Crea Partita Online (Tu sei ROSSO)</button>
+        <button id="btnSyncOnline" style="background:#0284c7; width:100%; justify-content:center; padding:8px; display:none;" onclick="Net.manualSync()">🔄 Sincronizza Ora</button>
         <button id="btnLeaveOnline" style="background:#991b1b; width:100%; justify-content:center; padding:8px; display:none;" onclick="Net.leaveOnline()">Esci dalla Partita Online</button>
       </div>
     </div>
@@ -3046,6 +3047,14 @@ const Game = {
 const UI = {
   reset: () => Game.init(),
 
+  rematch() {
+    if (Net.isOnline()) {
+      Net.rematch();
+    } else {
+      Game.init();
+    }
+  },
+
   cycleMode() {
     Game.modeIdx = (Game.modeIdx + 1) % CONFIG.MODES.length;
     const isTwoP = Game.isTwoPlayer();
@@ -3607,6 +3616,8 @@ const Net = {
   channel: null,
   lastRemoteSeq: 0,
   localSeq: 0,
+  connStatus: 'offline', // 'offline' | 'online' | 'syncing' | 'error'
+  audioCtx: null,
 
   isOnline() {
     return Boolean(this.matchId && sbClient);
@@ -3622,15 +3633,45 @@ const Net = {
     return `${base}?match=${encodeURIComponent(this.matchId)}&team=blue`;
   },
 
-  showToast(msg) {
+  setStatus(status) {
+    this.connStatus = status;
+    this.updateModalUI();
+  },
+
+  showToast(msg, duration = 2600) {
     const toast = document.getElementById('toastMsg');
     if (!toast) return;
     toast.textContent = msg;
     toast.style.display = 'block';
-    setTimeout(() => {
+    clearTimeout(this._toastTimer);
+    this._toastTimer = setTimeout(() => {
       toast.style.display = 'none';
       toast.textContent = 'Report copiato negli appunti!';
-    }, 2400);
+    }, duration);
+  },
+
+  notifyTurnStart() {
+    try {
+      if (navigator.vibrate) navigator.vibrate([80, 40, 80]);
+    } catch (e) {}
+    try {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      if (!this.audioCtx) this.audioCtx = new Ctx();
+      if (this.audioCtx.state === 'suspended') this.audioCtx.resume().catch(() => {});
+      const now = this.audioCtx.currentTime;
+      const osc = this.audioCtx.createOscillator();
+      const gain = this.audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(660, now);
+      osc.frequency.setValueAtTime(880, now + 0.09);
+      gain.gain.setValueAtTime(0.08, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+      osc.connect(gain);
+      gain.connect(this.audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 0.25);
+    } catch (e) {}
   },
 
   async createOnlineMatch() {
@@ -3657,9 +3698,52 @@ const Net = {
     this.showToast(`Stanza ${code} creata! Copia il link per l'avversario.`);
   },
 
+  async rematch() {
+    if (!this.isOnline()) {
+      Game.init();
+      return;
+    }
+    const prevPlayers = (Game.state && Array.isArray(Game.state.players) && Game.state.players.length > 0)
+      ? JSON.parse(JSON.stringify(Game.state.players))
+      : null;
+
+    Game.pendingGoalReason = null;
+    document.getElementById('goalModal').classList.remove('open');
+    document.getElementById('endGameModal').classList.remove('open');
+
+    const setup = Pitch.buildKickoff('red', prevPlayers);
+    Game.state = {
+      turn: 1,
+      activeTeam: 'red',
+      actionsLeft: CONFIG.ACTIONS_PER_TURN,
+      turnTackles: 0,
+      score: { red: 0, blue: 0 },
+      stats: {
+        red:  { shots: 0, shotsArea: 0, shotsCurve: 0, shotsLong: 0, saves: 0, passes: 0, throughs: 0, tacklesWon: 0, tacklesTotal: 0, ballTurns: 0 },
+        blue: { shots: 0, shotsArea: 0, shotsCurve: 0, shotsLong: 0, saves: 0, passes: 0, throughs: 0, tacklesWon: 0, tacklesTotal: 0, ballTurns: 0 }
+      },
+      players: setup.players,
+      ball: setup.ball,
+      isKickoff: true,
+      wasKickoffTurn: false,
+      selectedId: this.myTeam === 'red' ? setup.ball.holderId : null,
+      gameOver: false,
+      turnLogs: [],
+      currentEntries: [],
+      totalActions: 0,
+      status: "Rivincita iniziata! Calcio d'inizio Rosso (1–5 passaggio o 3–5 filtrante)."
+    };
+    Game.undoStack = [];
+    document.getElementById('btnUndo').disabled = true;
+    UI.render();
+    await this.pushState();
+    this.showToast(`Rivincita avviata nella stanza ${this.matchId}!`);
+  },
+
   async pushState() {
     if (!this.isOnline()) return;
     this.localSeq += 1;
+    this.setStatus('syncing');
     const payloadState = JSON.parse(JSON.stringify(Game.state));
     payloadState._netSeq = this.localSeq;
     payloadState._lastActorTeam = this.myTeam;
@@ -3673,15 +3757,57 @@ const Net = {
       });
       if (error) {
         console.error('Supabase upsert error:', error);
-        this.showToast('Errore sync Supabase: controlla policy SQL.');
+        this.setStatus('error');
+        this.showToast(`Errore sync: ${error.message || 'controlla policy/API'}`);
+      } else {
+        this.setStatus('online');
       }
     } catch (e) {
       console.error('Supabase network error:', e);
+      this.setStatus('error');
+      this.showToast('Connessione persa: riprova tra un attimo.');
     }
   },
 
-  async loadInitialState() {
+  applyIncomingState(incoming, notify = false) {
+    if (!incoming) return;
+    const seq = incoming._netSeq || 0;
+    if (seq && seq <= this.localSeq) return;
+
+    const wasMyTurn = Game.state.activeTeam === this.myTeam;
+    const wasGameOver = Boolean(Game.state.gameOver);
+    const wasTurn = Game.state.turn || 1;
+
+    this.lastRemoteSeq = seq;
+    this.localSeq = Math.max(this.localSeq, seq);
+    Game.state = incoming;
+
+    // Chiude automaticamente i modali se l'avversario ha già ripreso il gioco o avviato la rivincita
+    if (!Game.state.gameOver) {
+      document.getElementById('endGameModal').classList.remove('open');
+    }
+    if (Game.state.turn > wasTurn || (Game.state.turn === 1 && wasTurn > 1)) {
+      Game.pendingGoalReason = null;
+      document.getElementById('goalModal').classList.remove('open');
+    }
+
+    if (Game.state.activeTeam !== this.myTeam) {
+      Game.state.selectedId = null;
+    }
+
+    UI.render();
+
+    if (Game.state.gameOver && !wasGameOver) {
+      UI.showEndGamePopup();
+    } else if (notify && !wasMyTurn && Game.state.activeTeam === this.myTeam && !Game.state.gameOver) {
+      this.notifyTurnStart();
+      this.showToast(`Tocca a te! (${this.myTeam === 'red' ? 'ROSSO' : 'BLU'})`);
+    }
+  },
+
+  async loadInitialState(notify = false) {
     if (!this.isOnline()) return false;
+    this.setStatus('syncing');
     try {
       const { data, error } = await sbClient
         .from('partite')
@@ -3690,21 +3816,30 @@ const Net = {
         .maybeSingle();
       if (error) {
         console.error('Supabase load error:', error);
+        this.setStatus('error');
         return false;
       }
+      this.setStatus('online');
       if (data && data.stato_json) {
         const incoming = data.stato_json;
-        this.lastRemoteSeq = incoming._netSeq || 0;
-        this.localSeq = Math.max(this.localSeq, this.lastRemoteSeq);
-        Game.state = incoming;
-        if (this.myTeam !== Game.state.activeTeam) Game.state.selectedId = null;
-        UI.render();
+        const seq = incoming._netSeq || 0;
+        if (seq > this.localSeq || this.localSeq === 0) {
+          this.applyIncomingState(incoming, notify);
+        }
         return true;
       }
     } catch (e) {
       console.error('Supabase load exception:', e);
+      this.setStatus('error');
     }
     return false;
+  },
+
+  async manualSync() {
+    if (!this.isOnline()) return;
+    const ok = await this.loadInitialState(false);
+    this.listen();
+    this.showToast(ok ? 'Partita sincronizzata!' : 'Impossibile sincronizzare ora.');
   },
 
   listen() {
@@ -3721,18 +3856,12 @@ const Net = {
         filter: `id=eq.${this.matchId}`
       }, (payload) => {
         const incoming = payload && payload.new && payload.new.stato_json;
-        if (!incoming) return;
-        const seq = incoming._netSeq || 0;
-        if (seq && seq <= this.localSeq) return;
-        this.lastRemoteSeq = seq;
-        this.localSeq = Math.max(this.localSeq, seq);
-        Game.state = incoming;
-        if (Game.state.activeTeam !== this.myTeam) {
-          Game.state.selectedId = null;
-        }
-        UI.render();
+        this.applyIncomingState(incoming, true);
       })
-      .subscribe();
+      .subscribe((status) => {
+        if (status === 'SUBSCRIBED') this.setStatus('online');
+        else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') this.setStatus('error');
+      });
   },
 
   async copyInviteLink() {
@@ -3758,6 +3887,9 @@ const Net = {
     this.channel = null;
     this.matchId = null;
     this.myTeam = 'red';
+    this.localSeq = 0;
+    this.lastRemoteSeq = 0;
+    this.connStatus = 'offline';
     window.history.replaceState({}, '', window.location.pathname);
     this.updateModalUI();
     Game.init(true);
@@ -3770,33 +3902,55 @@ const Net = {
     const inviteArea = document.getElementById('onlineInviteArea');
     const inviteInput = document.getElementById('onlineInviteInput');
     const btnCreate = document.getElementById('btnCreateOnline');
+    const btnSync = document.getElementById('btnSyncOnline');
     const btnLeave = document.getElementById('btnLeaveOnline');
     const btnOnline = document.getElementById('btnOnline');
+    const btnEndRematch = document.getElementById('btnEndRematch');
     if (!box) return;
 
     if (this.isOnline()) {
       const teamName = this.myTeam === 'red' ? 'ROSSO' : 'BLU';
-      box.innerHTML = `Stato: <strong style="color:#4ade80;">ONLINE</strong> | Stanza: <strong>${this.matchId}</strong> | La tua squadra: <strong>${teamName}</strong>`;
+      const dot = this.connStatus === 'syncing' ? '🟡' : (this.connStatus === 'error' ? '🔴' : '🟢');
+      const statusLabel = this.connStatus === 'syncing' ? 'SYNC...' : (this.connStatus === 'error' ? 'ERRORE' : 'ONLINE');
+      const statusColor = this.connStatus === 'syncing' ? '#facc15' : (this.connStatus === 'error' ? '#f87171' : '#4ade80');
+      box.innerHTML = `Stato: <strong style="color:${statusColor};">${statusLabel}</strong> | Stanza: <strong>${this.matchId}</strong> | Squadra: <strong>${teamName}</strong>`;
       inviteArea.style.display = 'block';
       inviteInput.value = this.inviteUrl();
       btnCreate.textContent = '🔄 Nuova Stanza Online';
+      if (btnSync) btnSync.style.display = 'inline-flex';
       btnLeave.style.display = 'inline-flex';
-      if (btnOnline) btnOnline.textContent = `🟢 ${this.matchId} (${teamName})`;
+      if (btnOnline) btnOnline.textContent = `${dot} ${this.matchId} (${teamName})`;
+      if (btnEndRematch) btnEndRematch.textContent = '🔄 Rivincita (stessa stanza)';
     } else {
       box.innerHTML = 'Stato attuale: <strong>Modalità locale</strong>';
       inviteArea.style.display = 'none';
       btnCreate.textContent = '🚀 Crea Partita Online (Tu sei ROSSO)';
+      if (btnSync) btnSync.style.display = 'none';
       btnLeave.style.display = 'none';
       if (btnOnline) btnOnline.textContent = '🌐 Online 1v1';
+      if (btnEndRematch) btnEndRematch.textContent = '🔄 Nuova Partita';
     }
   }
 };
+
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && Net.isOnline()) {
+    Net.loadInitialState(true);
+  }
+});
+
+window.addEventListener('online', () => {
+  if (Net.isOnline()) {
+    Net.loadInitialState(true);
+    Net.listen();
+  }
+});
 
 window.onload = async () => {
   Game.init(true);
   if (Net.isOnline()) {
     Net.updateModalUI();
-    const loaded = await Net.loadInitialState();
+    const loaded = await Net.loadInitialState(false);
     if (!loaded && Net.myTeam === 'red') {
       await Net.pushState();
     }
