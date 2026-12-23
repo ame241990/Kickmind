@@ -1,0 +1,852 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Regole — Kickmind Calcetto Tattico 5vs5</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,700;0,800;0,900;1,800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-deep: #06140e;
+    --bg-pitch: #0c261b;
+    --bg-board: #102a20;
+    --panel: rgba(15, 34, 25, 0.88);
+    --panel-dark: #0a1712;
+    --chalk: #f5f2e8;
+    --muted: #a7b8ad;
+    --border: rgba(245, 242, 232, 0.14);
+    --green: #22c55e;
+    --green-bright: #4ade80;
+    --red: #e11d48;
+    --red-soft: #fb7185;
+    --blue: #2563eb;
+    --blue-soft: #60a5fa;
+    --gold: #f59e0b;
+    --gold-bright: #facc15;
+    --sky: #38bdf8;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background-color: var(--bg-deep);
+    color: var(--chalk);
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    line-height: 1.5;
+    min-height: 100vh;
+    position: relative;
+    overflow-x: hidden;
+  }
+
+  .bg-field {
+    position: fixed;
+    inset: 0;
+    z-index: -2;
+    pointer-events: none;
+    background:
+      radial-gradient(ellipse 80% 45% at 50% -6%, rgba(34, 197, 94, 0.25) 0%, rgba(21, 128, 61, 0.08) 45%, transparent 75%),
+      radial-gradient(ellipse 45% 40% at 8% 18%, rgba(225, 29, 72, 0.12) 0%, transparent 65%),
+      radial-gradient(ellipse 45% 40% at 92% 20%, rgba(37, 99, 235, 0.14) 0%, transparent 65%),
+      linear-gradient(180deg, #092016 0%, #071811 45%, #06120d 100%);
+  }
+
+  .bg-grain {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    opacity: 0.18;
+    background-image:
+      repeating-linear-gradient(0deg, rgba(245, 242, 232, 0.04) 0px, rgba(245, 242, 232, 0.04) 1px, transparent 1px, transparent 44px),
+      repeating-linear-gradient(90deg, rgba(245, 242, 232, 0.04) 0px, rgba(245, 242, 232, 0.04) 1px, transparent 1px, transparent 44px);
+    mask-image: radial-gradient(ellipse 90% 65% at 50% 25%, #000 10%, transparent 80%);
+    -webkit-mask-image: radial-gradient(ellipse 90% 65% at 50% 25%, #000 10%, transparent 80%);
+  }
+
+  a { color: inherit; text-decoration: none; }
+
+  .container {
+    width: 100%;
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 0 16px;
+  }
+
+  /* NAVBAR */
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: rgba(6, 20, 14, 0.88);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(245, 242, 232, 0.12);
+  }
+
+  .nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 62px;
+    gap: 10px;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    font-family: "Barlow Condensed", sans-serif;
+    font-weight: 900;
+    font-size: 1.5rem;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  .brand-badge {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background: linear-gradient(145deg, #22c55e, #0f5132);
+    border: 2px solid var(--chalk);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 0 18px rgba(34, 197, 94, 0.45);
+  }
+
+  .brand span em {
+    color: var(--gold-bright);
+    font-style: normal;
+  }
+
+  .nav-links {
+    display: none;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .nav-link {
+    font-size: 0.84rem;
+    font-weight: 600;
+    color: var(--muted);
+    padding: 8px 11px;
+    border-radius: 8px;
+    transition: 0.15s;
+  }
+  .nav-link:hover, .nav-link.active {
+    color: var(--chalk);
+    background: rgba(245, 242, 232, 0.08);
+  }
+  .nav-link.active { color: var(--gold-bright); }
+
+  .btn-nav-play {
+    background: linear-gradient(135deg, #facc15, #f59e0b);
+    color: #0b1410;
+    padding: 8px 15px;
+    border-radius: 9px;
+    font-weight: 900;
+    font-size: 0.84rem;
+    border: none;
+    cursor: pointer;
+    box-shadow: 0 4px 16px rgba(245, 158, 11, 0.35);
+    margin-left: 6px;
+  }
+
+  .mobile-menu-btn {
+    background: rgba(15, 34, 25, 0.92);
+    color: var(--chalk);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 7px 11px;
+    font-size: 1.05rem;
+    cursor: pointer;
+  }
+
+  .mobile-drawer {
+    display: none;
+    flex-direction: column;
+    gap: 4px;
+    padding: 10px 16px 16px;
+    background: rgba(6, 20, 14, 0.98);
+    border-bottom: 1px solid var(--border);
+  }
+  .mobile-drawer.open { display: flex; }
+
+  /* HERO LAMPO */
+  .rules-hero {
+    padding: 30px 0 22px;
+    text-align: center;
+  }
+
+  .hero-kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(16, 42, 32, 0.9);
+    border: 1px solid rgba(250, 204, 21, 0.45);
+    color: #fde047;
+    font-size: 0.72rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.95px;
+    padding: 5px 13px;
+    border-radius: 999px;
+    margin-bottom: 12px;
+  }
+
+  .rules-hero h1 {
+    font-family: "Barlow Condensed", sans-serif;
+    font-size: clamp(2.4rem, 9vw, 4rem);
+    line-height: 0.96;
+    font-weight: 900;
+    text-transform: uppercase;
+    margin: 0 auto 10px;
+    max-width: 720px;
+  }
+  .rules-hero h1 span { color: var(--gold-bright); }
+
+  .rules-hero p {
+    color: #d6e2da;
+    font-size: 0.96rem;
+    margin: 0 auto 18px;
+    max-width: 580px;
+  }
+
+  .summary-pills {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    max-width: 520px;
+    margin: 0 auto;
+  }
+
+  .s-pill {
+    background: rgba(12, 30, 22, 0.9);
+    border: 1px solid rgba(245, 242, 232, 0.18);
+    border-radius: 12px;
+    padding: 10px 8px;
+  }
+  .s-pill strong {
+    display: block;
+    font-family: "Barlow Condensed", sans-serif;
+    font-size: 1.35rem;
+    font-weight: 900;
+    color: var(--gold-bright);
+    line-height: 1.05;
+  }
+  .s-pill span {
+    font-size: 0.72rem;
+    color: var(--muted);
+    font-weight: 600;
+  }
+
+  /* SEZIONI */
+  .section-band {
+    padding: 32px 0;
+  }
+  .section-band.chalk-tint {
+    background: linear-gradient(180deg, rgba(19, 43, 32, 0.72), rgba(12, 30, 22, 0.85));
+    border-top: 1px solid rgba(245, 242, 232, 0.1);
+    border-bottom: 1px solid rgba(245, 242, 232, 0.1);
+  }
+
+  .sec-head { margin-bottom: 16px; }
+  .sec-eyebrow {
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--gold-bright);
+    margin-bottom: 3px;
+    display: block;
+  }
+  .sec-head h2 {
+    font-family: "Barlow Condensed", sans-serif;
+    font-size: clamp(1.75rem, 5vw, 2.35rem);
+    font-weight: 900;
+    text-transform: uppercase;
+    line-height: 1.02;
+    margin-bottom: 5px;
+  }
+  .sec-head p {
+    color: var(--muted);
+    font-size: 0.9rem;
+    max-width: 600px;
+  }
+
+  /* CARD AZIONI DEL TURNO */
+  .actions-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .action-card {
+    background: rgba(10, 23, 18, 0.9);
+    border: 1px solid rgba(245, 242, 232, 0.15);
+    border-radius: 14px;
+    padding: 15px;
+    display: flex;
+    gap: 13px;
+    align-items: flex-start;
+  }
+  .action-num {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background: rgba(250, 204, 21, 0.14);
+    border: 1px solid rgba(250, 204, 21, 0.45);
+    color: var(--gold-bright);
+    font-family: "Barlow Condensed", sans-serif;
+    font-size: 1.25rem;
+    font-weight: 900;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .action-card h3 {
+    font-family: "Barlow Condensed", sans-serif;
+    font-size: 1.25rem;
+    font-weight: 900;
+    text-transform: uppercase;
+    margin-bottom: 2px;
+    color: #fff;
+  }
+  .action-card p {
+    font-size: 0.85rem;
+    color: #d6e2da;
+  }
+
+  /* SCHEMA TIRI */
+  .shot-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 14px;
+    align-items: center;
+  }
+
+  .mini-pitch {
+    background: linear-gradient(180deg, #124d2f 0%, #17623c 55%, #0f4429 100%);
+    border: 2.5px solid rgba(245, 242, 232, 0.8);
+    border-radius: 16px;
+    padding: 12px;
+    box-shadow: 0 14px 30px rgba(0, 0, 0, 0.45);
+  }
+  .mini-pitch-goal {
+    width: 44%;
+    height: 10px;
+    margin: 0 auto 6px;
+    border: 2px solid #fde047;
+    border-bottom: none;
+    border-radius: 6px 6px 0 0;
+    background: rgba(250, 204, 21, 0.2);
+  }
+  .mini-pitch-zones {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .z-box {
+    border-radius: 10px;
+    padding: 12px 10px;
+    text-align: center;
+    border: 1.5px solid rgba(255, 255, 255, 0.2);
+    background: rgba(6, 20, 14, 0.55);
+  }
+  .z-box.high { border-color: #4ade80; background: rgba(22, 163, 74, 0.24); }
+  .z-box.mid { border-color: #facc15; background: rgba(245, 158, 11, 0.2); }
+  .z-box.low { border-color: #fb7185; background: rgba(225, 29, 72, 0.2); }
+  .z-pct {
+    font-family: "Barlow Condensed", sans-serif;
+    font-size: 2rem;
+    font-weight: 900;
+    line-height: 1;
+    color: #fff;
+  }
+  .z-label {
+    font-size: 0.74rem;
+    font-weight: 700;
+    color: #e2e8f0;
+    margin-top: 3px;
+  }
+
+  .shot-notes {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+  .shot-row {
+    background: rgba(10, 23, 18, 0.9);
+    border: 1px solid rgba(245, 242, 232, 0.14);
+    border-radius: 12px;
+    padding: 11px 13px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
+  .shot-row strong { display: block; font-size: 0.88rem; color: #fff; }
+  .shot-row span { font-size: 0.78rem; color: var(--muted); }
+  .shot-badge {
+    font-family: "Barlow Condensed", sans-serif;
+    font-size: 1.35rem;
+    font-weight: 900;
+    color: var(--gold-bright);
+    min-width: 52px;
+    text-align: right;
+  }
+
+  /* ARCHETIPI IN BREVE */
+  .arch-list {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 9px;
+  }
+  .arch-row {
+    background: rgba(10, 23, 18, 0.9);
+    border: 1px solid rgba(245, 242, 232, 0.15);
+    border-radius: 12px;
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .arch-row.att { border-left: 4px solid var(--red-soft); }
+  .arch-row.def { border-left: 4px solid var(--blue-soft); }
+  .arch-row.gk { border-left: 4px solid var(--gold-bright); }
+  .arch-row-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+  .arch-row-head strong {
+    font-family: "Barlow Condensed", sans-serif;
+    font-size: 1.2rem;
+    font-weight: 900;
+    text-transform: uppercase;
+  }
+  .role-chip {
+    font-size: 0.68rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.08);
+    color: var(--chalk);
+  }
+  .arch-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    font-size: 0.78rem;
+    font-weight: 600;
+  }
+  .tag-plus {
+    color: #86efac;
+    background: rgba(22, 163, 74, 0.16);
+    border: 1px solid rgba(74, 222, 128, 0.35);
+    padding: 3px 8px;
+    border-radius: 7px;
+  }
+  .tag-minus {
+    color: #fda4af;
+    background: rgba(225, 29, 72, 0.15);
+    border: 1px solid rgba(251, 113, 133, 0.3);
+    padding: 3px 8px;
+    border-radius: 7px;
+  }
+
+  /* DUE REGOLE D'ORO */
+  .tips-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .tip-card {
+    background: linear-gradient(145deg, rgba(16, 42, 32, 0.9), rgba(10, 23, 18, 0.95));
+    border: 1px solid rgba(250, 204, 21, 0.35);
+    border-radius: 14px;
+    padding: 16px;
+  }
+  .tip-card h3 {
+    font-family: "Barlow Condensed", sans-serif;
+    font-size: 1.3rem;
+    font-weight: 900;
+    text-transform: uppercase;
+    color: var(--gold-bright);
+    margin-bottom: 5px;
+  }
+  .tip-card p {
+    font-size: 0.86rem;
+    color: #d6e2da;
+  }
+
+  /* CTA + FAQ */
+  .cta-box {
+    background: linear-gradient(135deg, rgba(34, 197, 94, 0.2), rgba(12, 30, 22, 0.95));
+    border: 1.5px solid rgba(74, 222, 128, 0.55);
+    border-radius: 18px;
+    padding: 22px 18px;
+    text-align: center;
+    margin-bottom: 24px;
+  }
+  .cta-box h2 {
+    font-family: "Barlow Condensed", sans-serif;
+    font-size: 1.95rem;
+    font-weight: 900;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+  .cta-box p {
+    font-size: 0.9rem;
+    color: #d6e2da;
+    margin-bottom: 16px;
+  }
+  .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    max-width: 340px;
+    background: linear-gradient(135deg, #22c55e 0%, #16a34a 55%, #15803d 100%);
+    color: #fff;
+    padding: 14px 20px;
+    border-radius: 12px;
+    font-family: "Barlow Condensed", sans-serif;
+    font-weight: 900;
+    font-size: 1.35rem;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+    border: 1.5px solid rgba(187, 247, 208, 0.65);
+    box-shadow: 0 10px 24px rgba(34, 197, 94, 0.35);
+    cursor: pointer;
+  }
+  .cta-secondary {
+    display: block;
+    margin-top: 10px;
+    font-size: 0.82rem;
+    color: #fde047;
+    font-weight: 700;
+  }
+
+  .faq-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .faq-item {
+    background: rgba(10, 23, 18, 0.88);
+    border: 1px solid rgba(245, 242, 232, 0.14);
+    border-radius: 12px;
+    padding: 13px 15px;
+  }
+  .faq-item strong {
+    display: block;
+    font-size: 0.9rem;
+    color: #fff;
+    margin-bottom: 3px;
+  }
+  .faq-item span {
+    font-size: 0.82rem;
+    color: var(--muted);
+  }
+
+  footer {
+    border-top: 1px solid rgba(245, 242, 232, 0.12);
+    padding: 22px 0 30px;
+    font-size: 0.78rem;
+    color: var(--muted);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    text-align: center;
+  }
+
+  @media (min-width: 760px) {
+    .nav-links { display: flex; }
+    .mobile-menu-btn, .mobile-drawer { display: none !important; }
+    .actions-grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .shot-grid { grid-template-columns: 0.95fr 1.05fr; gap: 22px; }
+    .arch-list { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .tips-grid { grid-template-columns: repeat(2, 1fr); }
+    footer { flex-direction: row; justify-content: space-between; text-align: left; }
+  }
+</style>
+</head>
+<body>
+
+<div class="bg-field" aria-hidden="true"></div>
+<div class="bg-grain" aria-hidden="true"></div>
+
+<header>
+  <div class="container nav">
+    <a href="index-v5.html" class="brand">
+      <div class="brand-badge">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="9"></circle>
+          <polygon points="12,7 16,10 14.5,15 9.5,15 8,10" fill="#fff" stroke="none"></polygon>
+        </svg>
+      </div>
+      <span>KICK<em>MIND</em></span>
+    </a>
+
+    <nav class="nav-links" aria-label="Navigazione principale">
+      <a href="index-v5.html" class="nav-link">Home</a>
+      <a href="regole.html" class="nav-link active">Regole</a>
+      <a href="index-v5.html#archetipi" class="nav-link">Archetipi</a>
+      <a href="index-v5.html#iscrizione" class="nav-link" style="color:#fde047;">Torneo 1°</a>
+      <a href="play.html?mode=bot" class="btn-nav-play">Gioca →</a>
+    </nav>
+
+    <button class="mobile-menu-btn" onclick="document.getElementById('mobileDrawer').classList.toggle('open')" aria-label="Apri menu">☰</button>
+  </div>
+
+  <div class="mobile-drawer" id="mobileDrawer">
+    <a href="index-v5.html" class="nav-link">← Torna alla Home</a>
+    <a href="regole.html" class="nav-link active">Regole del gioco</a>
+    <a href="index-v5.html#archetipi" class="nav-link">Carte Archetipo</a>
+    <a href="play.html?mode=bot" class="nav-link" style="color:#fde047;">🎯 Sfida il Mister</a>
+  </div>
+</header>
+
+<main>
+  <!-- 1. HERO LAMPO -->
+  <section class="rules-hero">
+    <div class="container">
+      <div class="hero-kicker">Guida rapida • 60 secondi</div>
+      <h1>Si impara <span>in un minuto</span></h1>
+      <p>Calcetto <strong>5vs5 a turni su campo 9×13</strong>. Vince chi legge meglio gli spazi, non chi clicca più veloce.</p>
+      <div class="summary-pills">
+        <div class="s-pill"><strong>4 azioni</strong><span>per ogni turno</span></div>
+        <div class="s-pill"><strong>~10 min</strong><span>a partita</span></div>
+        <div class="s-pill"><strong>0%</strong><span>script nascosti</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. IL CUORE DEL TURNO -->
+  <section class="section-band chalk-tint">
+    <div class="container">
+      <div class="sec-head">
+        <span class="sec-eyebrow">Come si gioca</span>
+        <h2>Il cuore del turno: le tue 4 azioni</h2>
+        <p>Quando tocca a te, spendi 4 azioni combinando movimento, passaggi, difese e tiri come vuoi.</p>
+      </div>
+      <div class="actions-grid">
+        <div class="action-card">
+          <div class="action-num">1</div>
+          <div>
+            <h3>Muovi o porta palla</h3>
+            <p>Sposti i tuoi giocatori sulle caselle libere. Senza palla corri più lontano; con la palla ai piedi ti muovi un po' meno (tranne la <em>Freccia</em>).</p>
+          </div>
+        </div>
+        <div class="action-card">
+          <div class="action-num">2</div>
+          <div>
+            <h3>Passa o filtra</h3>
+            <p>Sposti il pallone verso un compagno libero per aprire un varco, creare superiorità o servirlo direttamente dentro l'area 3×2.</p>
+          </div>
+        </div>
+        <div class="action-card">
+          <div class="action-num">3</div>
+          <div>
+            <h3>Contrasta o raddoppia</h3>
+            <p>In difesa, avvicina i tuoi giocatori al portatore di palla: stringere la marcatura abbassa la sua percentuale di tiro e aiuta a rubarla.</p>
+          </div>
+        </div>
+        <div class="action-card">
+          <div class="action-num">4</div>
+          <div>
+            <h3>Tira in porta</h3>
+            <p>Prima di calciare vedi sempre la <strong>probabilità reale</strong> di fare gol. Decidi se rischiare subito o cercare un passaggio migliore.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. COME FUNZIONANO I TIRO -->
+  <section class="section-band">
+    <div class="container">
+      <div class="sec-head">
+        <span class="sec-eyebrow">Percentuali trasparenti</span>
+        <h2>Come funzionano i tiri</h2>
+        <p>Nessuna sorpresa al 90': la probabilità dipende dalla zona del campo e dalla marcatura.</p>
+      </div>
+      <div class="shot-grid">
+        <div class="mini-pitch" aria-label="Schema delle zone di tiro">
+          <div class="mini-pitch-goal"></div>
+          <div class="mini-pitch-zones">
+            <div class="z-box high">
+              <div class="z-pct">75%</div>
+              <div class="z-label">Area 3×2 libera</div>
+            </div>
+            <div class="z-box mid">
+              <div class="z-pct">60%</div>
+              <div class="z-label">Area 3×2 marcato</div>
+            </div>
+            <div class="z-box mid">
+              <div class="z-pct">44%</div>
+              <div class="z-label">A giro dal limite</div>
+            </div>
+            <div class="z-box low">
+              <div class="z-pct">20%</div>
+              <div class="z-label">Da fuori area</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="shot-notes">
+          <div class="shot-row">
+            <div>
+              <strong>Area 3×2 (libero)</strong>
+              <span>Nessun difensore adiacente: il tiro più pulito possibile.</span>
+            </div>
+            <div class="shot-badge">75%</div>
+          </div>
+          <div class="shot-row">
+            <div>
+              <strong>Area 3×2 (marcato)</strong>
+              <span>Un difensore adiacente toglie il 15% (un <em>Armadio</em> toglie il 35%).</span>
+            </div>
+            <div class="shot-badge">60%</div>
+          </div>
+          <div class="shot-row">
+            <div>
+              <strong>A giro dal limite</strong>
+              <span>1 casella fuori dall'area 3×2 con corridoio libero verso il palo.</span>
+            </div>
+            <div class="shot-badge">44%</div>
+          </div>
+          <div class="shot-row">
+            <div>
+              <strong>Da fuori area</strong>
+              <span>Tentativo disperato — sale al <strong>50%</strong> se la porta è vuota.</span>
+            </div>
+            <div class="shot-badge">20%</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. GLI ARCHETIPI IN BREVE -->
+  <section class="section-band chalk-tint">
+    <div class="container">
+      <div class="sec-head">
+        <span class="sec-eyebrow">Rosa &amp; specialità</span>
+        <h2>Gli Archetipi in breve</h2>
+        <p>Ogni giocatore ha un superpotere chiaro e un limite preciso che ti obbliga a scegliere come usarlo.</p>
+      </div>
+      <div class="arch-list">
+        <div class="arch-row att">
+          <div class="arch-row-head">
+            <strong>Rapace d'Area</strong>
+            <span class="role-chip">Attacco</span>
+          </div>
+          <div class="arch-tags">
+            <span class="tag-plus">+25% tiro in area 3×2</span>
+            <span class="tag-minus">-25% nei contrasti</span>
+          </div>
+        </div>
+
+        <div class="arch-row def">
+          <div class="arch-row-head">
+            <strong>Armadio</strong>
+            <span class="role-chip">Difesa</span>
+          </div>
+          <div class="arch-tags">
+            <span class="tag-plus">Marcatura tiro -35% / -15% contrasti</span>
+            <span class="tag-minus">Max 1 passo con palla</span>
+          </div>
+        </div>
+
+        <div class="arch-row att">
+          <div class="arch-row-head">
+            <strong>Freccia</strong>
+            <span class="role-chip">Esterno</span>
+          </div>
+          <div class="arch-tags">
+            <span class="tag-plus">+1 passo (4 senza / 3 con palla)</span>
+            <span class="tag-minus">-15% contrasti / soffre i raddoppi</span>
+          </div>
+        </div>
+
+        <div class="arch-row def">
+          <div class="arch-row-head">
+            <strong>Cagnaccio</strong>
+            <span class="role-chip">Difesa</span>
+          </div>
+          <div class="arch-tags">
+            <span class="tag-plus">+25% contrasti nella propria metà</span>
+            <span class="tag-minus">-30% sui tiri personali</span>
+          </div>
+        </div>
+
+        <div class="arch-row att">
+          <div class="arch-row-head">
+            <strong>Boa</strong>
+            <span class="role-chip">Sponda</span>
+          </div>
+          <div class="arch-tags">
+            <span class="tag-plus">Annulla fino a 2 raddoppi difensivi</span>
+            <span class="tag-minus">Max 2 passi senza palla</span>
+          </div>
+        </div>
+
+        <div class="arch-row gk">
+          <div class="arch-row-head">
+            <strong>Gatto tra i Pali</strong>
+            <span class="role-chip">Portiere</span>
+          </div>
+          <div class="arch-tags">
+            <span class="tag-plus">+13% parata in area 3×2</span>
+            <span class="tag-minus">Rinvio max 4 caselle</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. DUE MINI-REGOLE CHE SALVANO LE PRIME PARTITE -->
+  <section class="section-band">
+    <div class="container">
+      <div class="sec-head">
+        <span class="sec-eyebrow">Consigli veloci</span>
+        <h2>Due regole che salvano le prime partite</h2>
+      </div>
+      <div class="tips-grid">
+        <div class="tip-card">
+          <h3>Marcatura e raddoppi</h3>
+          <p>Stare adiacenti a chi ha la palla conta davvero: toglie percentuale al tiro avversario e trasforma i contrasti in un'arma micidiale. Se l'attaccante è una <em>Boa</em>, però, riesce a difendersi meglio dai raddoppi.</p>
+        </div>
+        <div class="tip-card">
+          <h3>Occhio al portiere</h3>
+          <p>Il portiere para e fa ripartire l'azione, ma non lasciargli mai la porta vuota se l'avversario ha un corridoio pulito: un tiro da fuori passa subito dal 20% al 50% di gol.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="container" style="display:flex; flex-direction:inherit; justify-content:inherit; gap:6px;">
+    <span>© 2026 Kickmind • Calcetto tattico 5vs5 a turni</span>
+    <span><a href="index-v5.html" style="text-decoration:underline; text-underline-offset:3px;">Torna alla Home</a></span>
+  </div>
+</footer>
+
+</body>
+</html>
