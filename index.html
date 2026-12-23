@@ -1233,20 +1233,85 @@
     window._toastTimer = setTimeout(() => { t.style.display = 'none'; }, 2400);
   }
 
-  function submitWaitlist(e) {
+  const SUPABASE_URL = 'https://kegtjxjictigohkqeemp.supabase.co';
+  const SUPABASE_KEY = 'sb_publishable_dk8hx5RZtsScgIBEdUjw7A_p69rmcAQ';
+
+  async function submitWaitlist(e) {
     e.preventDefault();
-    const team = document.getElementById('wlTeam').value.trim();
-    const email = document.getElementById('wlEmail').value.trim();
-    if (!team || !email) return;
-    try {
-      const list = JSON.parse(localStorage.getItem('kickmind_waitlist') || '[]');
-      list.push({ team, email, createdAt: new Date().toISOString() });
-      localStorage.setItem('kickmind_waitlist', JSON.stringify(list));
-    } catch (err) {}
+    const form = e.target;
+    const teamInput = document.getElementById('wlTeam');
+    const emailInput = document.getElementById('wlEmail');
+    const submitBtn = form.querySelector('button[type="submit"]');
     const msg = document.getElementById('wlMsg');
-    msg.style.display = 'block';
-    msg.textContent = `Pass prenotato! "${team}" è in lista. (Demo locale: pronto da collegare a Supabase.)`;
-    e.target.reset();
+
+    const team = teamInput.value.trim();
+    const email = emailInput.value.trim().toLowerCase();
+    if (!team || !email) return;
+
+    const originalBtnText = submitBtn.textContent;
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Salvataggio in corso...';
+    msg.style.display = 'none';
+
+    const showFeedback = (text, type) => {
+      msg.style.display = 'block';
+      msg.textContent = text;
+      if (type === 'ok') {
+        msg.style.color = '#86efac';
+        msg.style.background = 'rgba(22, 163, 74, 0.18)';
+        msg.style.borderColor = 'rgba(34, 197, 94, 0.5)';
+      } else if (type === 'warn') {
+        msg.style.color = '#fde047';
+        msg.style.background = 'rgba(245, 158, 11, 0.16)';
+        msg.style.borderColor = 'rgba(250, 204, 21, 0.5)';
+      } else {
+        msg.style.color = '#fca5a5';
+        msg.style.background = 'rgba(239, 68, 68, 0.16)';
+        msg.style.borderColor = 'rgba(248, 113, 113, 0.5)';
+      }
+    };
+
+    try {
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/waitlist`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'apikey': SUPABASE_KEY,
+          'Authorization': `Bearer ${SUPABASE_KEY}`,
+          'Prefer': 'return=minimal'
+        },
+        body: JSON.stringify({
+          team_name: team,
+          email: email,
+          source: 'landing_page'
+        })
+      });
+
+      if (res.ok) {
+        try {
+          localStorage.setItem('kickmind_waitlist_registered', JSON.stringify({ team, email }));
+        } catch (err) {}
+        showFeedback(`Pass prenotato! "${team}" è ufficialmente in lista per il 1° Torneo.`, 'ok');
+        form.reset();
+        return;
+      }
+
+      let errData = {};
+      try { errData = await res.json(); } catch (err) {}
+
+      if (res.status === 409 || errData.code === '23505') {
+        showFeedback('Questa email risulta già iscritta al 1° Torneo!', 'warn');
+      } else {
+        console.error('Supabase waitlist error:', res.status, errData);
+        showFeedback('Errore nel salvataggio. Riprova tra qualche secondo.', 'err');
+      }
+    } catch (err) {
+      console.error('Network error:', err);
+      showFeedback('Errore di connessione. Controlla la rete e riprova.', 'err');
+    } finally {
+      submitBtn.disabled = false;
+      submitBtn.textContent = originalBtnText;
+    }
   }
 </script>
 </body>
