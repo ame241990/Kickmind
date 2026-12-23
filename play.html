@@ -2754,6 +2754,8 @@ const Game = {
       gameOver: false,
       turnLogs: [],
       currentEntries: [],
+      actions: [],
+      _matchLogSaved: false,
       totalActions: 0,
       status: "Calcio d'inizio Rosso! Esegui un passaggio diretto (1–5) o un filtrante (3–5) nella tua metà campo."
     };
@@ -2799,6 +2801,8 @@ const Game = {
     }
 
     const p = Rules.getPlayerById(s, act.fromId);
+    const fromR = p ? p.r : null;
+    const fromC = p ? p.c : null;
     if (p && p.team === 'red') {
       BotAI.observeRedAction(s, act, { team: p.team, r: p.r, c: p.c });
     }
@@ -2811,6 +2815,23 @@ const Game = {
     let endTurnNow = false;
     let closeReason = '';
     let goalPopup = null;
+    const actionRecord = {
+      turn: s.turn,
+      team: p ? p.team : s.activeTeam,
+      actorId: p ? p.id : act.fromId,
+      type: act.type,
+      fromR,
+      fromC,
+      toR: act.r !== undefined ? act.r : null,
+      toC: act.c !== undefined ? act.c : null,
+      targetId: act.toId || act.targetId || null,
+      prob: act.prob !== undefined ? act.prob : null,
+      success: true,
+      outcome: act.type,
+      isKickoff: Boolean(wasKick),
+      plan: (p && p.team === 'blue' && !this.isTwoPlayer() && !Net.isOnline() && BotAI.currentDirective) ? (BotAI.currentDirective.plan || null) : null,
+      source: (p && p.team === 'blue' && this.isHybridLLM() && !Net.isOnline() && BotAI.currentDirective) ? (BotAI.currentDirective.source || null) : null
+    };
 
     if (act.type === 'move') {
       const hadBall = s.ball.holderId === p.id;
@@ -2831,6 +2852,7 @@ const Game = {
           note = act.stopsOnBall
             ? '[Senza palla, raccoglie pallone]'
             : `[Raccolta in corsa via (${act.pickupVia.r},${act.pickupVia.c})!]`;
+          actionRecord.outcome = 'pickup';
         }
       }
       const areaNote = (s.ball.holderId === p.id && Pitch.isOppArea(p.team, p.r, p.c)) ? ' -> Entra in area 3x2!' : '';
@@ -2864,6 +2886,8 @@ const Game = {
       const target = Rules.getPlayerById(s, act.targetId);
       const modStr = (act.tackleNotes && act.tackleNotes.length > 0) ? ` | ${act.tackleNotes.join(', ')}` : '';
       if (Math.random() * 100 < act.prob) {
+        actionRecord.success = true;
+        actionRecord.outcome = 'tackle_won';
         s.stats[p.team].tacklesWon += 1;
         s.ball.holderId = p.id;
         s.ball.r = p.r;
@@ -2877,6 +2901,8 @@ const Game = {
         this.logAction(`CONTRASTO ${p.id} (${p.r},${p.c}) vs ${target.id} (${target.r},${target.c}) [${act.prob}%${modStr}] => VINTO! (${p.id} ruba palla)${immuneNote}`);
         s.status = `Contrasto vinto (${act.prob}%)! ${p.id} ruba palla a ${target.id}!${gkInOwnArea ? ' (Immunità attiva in area)' : ''}`;
       } else {
+        actionRecord.success = false;
+        actionRecord.outcome = 'tackle_lost';
         this.logAction(`CONTRASTO ${p.id} (${p.r},${p.c}) vs ${target.id} (${target.r},${target.c}) [${act.prob}%${modStr}] => PERSO`);
         s.status = `Contrasto fallito (${act.prob}%): ${target.id} mantiene il possesso.`;
       }
@@ -2899,6 +2925,8 @@ const Game = {
         : `TIRO DA FUORI ${p.id} (${p.r},${p.c}) -> Porta (${goalR},4)`;
 
       if (isGoal) {
+        actionRecord.success = true;
+        actionRecord.outcome = 'goal';
         s.score[p.team] += 1;
         const sc = `${s.score.red}-${s.score.blue}`;
         if (p.team === 'blue') {
@@ -2932,6 +2960,8 @@ const Game = {
         }
         const isRebound = (act.type === 'shoot_area') && (Math.random() < 0.75);
         if (isRebound) {
+          actionRecord.success = false;
+          actionRecord.outcome = 'rebound';
           const rebPool = Pitch.getReboundCells(oppTeam);
           const rebCell = rebPool[Math.floor(Math.random() * rebPool.length)];
           const occupant = Rules.getPlayerAt(s, rebCell.r, rebCell.c);
@@ -2951,6 +2981,8 @@ const Game = {
           }
           endTurnNow = false;
         } else {
+          actionRecord.success = false;
+          actionRecord.outcome = 'saved';
           s.ball.holderId = oppGK.id;
           s.ball.r = oppGK.r;
           s.ball.c = oppGK.c;
@@ -2961,6 +2993,9 @@ const Game = {
         }
       }
     }
+
+    if (!Array.isArray(s.actions)) s.actions = [];
+    s.actions.push(actionRecord);
 
     if (goalPopup) {
       UI.render();
@@ -3001,6 +3036,7 @@ const Game = {
       s.status = `Partita terminata! ${res}`;
       UI.render();
       UI.showEndGamePopup();
+      Net.saveMatchLog();
       if (Net.isOnline()) Net.pushState();
       return;
     }
@@ -3761,6 +3797,8 @@ const Net = {
       gameOver: false,
       turnLogs: [],
       currentEntries: [],
+      actions: [],
+      _matchLogSaved: false,
       totalActions: 0,
       status: "Rivincita iniziata! Calcio d'inizio Rosso (1–5 passaggio o 3–5 filtrante)."
     };
@@ -3769,6 +3807,65 @@ const Net = {
     UI.render();
     await this.pushState();
     this.showToast(`Rivincita avviata nella stanza ${this.matchId}!`);
+  },
+
+  async saveMatchLog() {
+    if (!sbClient) return;
+    const s = Game.state;
+    if (!s || s._matchLogSaved) return;
+    s._matchLogSaved = true;
+
+    const mode = this.isOnline()
+      ? 'online'
+      : Game.isTwoPlayer()
+      ? '2p'
+      : Game.isHybridLLM()
+      ? 'hybrid_llm'
+      : 'bot';
+
+    const winner = s.score.red > s.score.blue
+      ? 'red'
+      : s.score.blue > s.score.red
+      ? 'blue'
+      : 'draw';
+
+    const payload = {
+      mode,
+      winner,
+      red_score: s.score.red,
+      blue_score: s.score.blue,
+      turns_played: s.turn,
+      app_version: 'v40',
+      report_json: {
+        matchId: this.isOnline() ? this.matchId : null,
+        closedByTeam: this.isOnline() ? this.myTeam : s.activeTeam,
+        totalActions: s.totalActions,
+        stats: s.stats,
+        players: s.players.map(pl => ({
+          id: pl.id,
+          team: pl.team,
+          isGK: pl.isGK,
+          stars: pl.stars || 1,
+          arch: pl.arch || 'NONE',
+          trait: pl.trait || 'NONE',
+          staminaCost: Rules.getPostMatchStaminaCost(pl)
+        })),
+        actions: Array.isArray(s.actions) ? s.actions : [],
+        turnLogs: s.turnLogs,
+        reportText: UI.buildReport()
+      }
+    };
+
+    try {
+      const { error } = await sbClient.from('match_logs').insert(payload);
+      if (error) {
+        s._matchLogSaved = false;
+        console.error('Supabase match_logs insert error:', error);
+      }
+    } catch (e) {
+      s._matchLogSaved = false;
+      console.error('Supabase match_logs network error:', e);
+    }
   },
 
   async pushState() {
