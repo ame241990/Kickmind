@@ -379,32 +379,6 @@
     margin-top: 3px;
   }
 
-  .shot-notes {
-    display: flex;
-    flex-direction: column;
-    gap: 9px;
-  }
-  .shot-row {
-    background: rgba(10, 23, 18, 0.9);
-    border: 1px solid rgba(245, 242, 232, 0.14);
-    border-radius: 12px;
-    padding: 11px 13px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 10px;
-  }
-  .shot-row strong { display: block; font-size: 0.88rem; color: #fff; }
-  .shot-row span { font-size: 0.78rem; color: var(--muted); }
-  .shot-badge {
-    font-family: "Barlow Condensed", sans-serif;
-    font-size: 1.35rem;
-    font-weight: 900;
-    color: var(--gold-bright);
-    min-width: 52px;
-    text-align: right;
-  }
-
   /* ARCHETIPI IN BREVE */
   .arch-list {
     display: grid;
@@ -591,7 +565,7 @@
 
 <header>
   <div class="container nav">
-    <a href="index-v5.html" class="brand">
+    <a href="index.html" class="brand">
       <div class="brand-badge">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <circle cx="12" cy="12" r="9"></circle>
@@ -602,10 +576,10 @@
     </a>
 
     <nav class="nav-links" aria-label="Navigazione principale">
-      <a href="index-v5.html" class="nav-link">Home</a>
+      <a href="index.html" class="nav-link">Home</a>
       <a href="regole.html" class="nav-link active">Regole</a>
-      <a href="index-v5.html#archetipi" class="nav-link">Archetipi</a>
-      <a href="index-v5.html#iscrizione" class="nav-link" style="color:#fde047;">Torneo 1°</a>
+      <a href="index.html#archetipi" class="nav-link">Archetipi</a>
+      <a href="index.html#iscrizione" class="nav-link" style="color:#fde047;">Torneo 1°</a>
       <a href="play.html?mode=bot" class="btn-nav-play">Gioca →</a>
     </nav>
 
@@ -613,9 +587,9 @@
   </div>
 
   <div class="mobile-drawer" id="mobileDrawer">
-    <a href="index-v5.html" class="nav-link">← Torna alla Home</a>
+    <a href="index.html" class="nav-link">← Torna alla Home</a>
     <a href="regole.html" class="nav-link active">Regole del gioco</a>
-    <a href="index-v5.html#archetipi" class="nav-link">Carte Archetipo</a>
+    <a href="index.html#archetipi" class="nav-link">Carte Archetipo</a>
     <a href="play.html?mode=bot" class="nav-link" style="color:#fde047;">🎯 Sfida il Mister</a>
   </div>
 </header>
@@ -676,66 +650,70 @@
     </div>
   </section>
 
-  <!-- 3. COME FUNZIONANO I TIRO -->
+  <!-- 3. COME FUNZIONANO I TIRI -->
   <section class="section-band">
     <div class="container">
       <div class="sec-head">
         <span class="sec-eyebrow">Percentuali trasparenti</span>
         <h2>Come funzionano i tiri</h2>
-        <p>Nessuna sorpresa al 90': la probabilità dipende dalla zona del campo e dalla marcatura.</p>
+        <p>Nessuna sorpresa al 90': la probabilità dipende dalla zona del campo e dalla marcatura. Si perde <strong>-15% per ogni marcatore</strong> adiacente.</p>
       </div>
-      <div class="shot-grid">
-        <div class="mini-pitch" aria-label="Schema delle zone di tiro">
-          <div class="mini-pitch-goal"></div>
-          <div class="mini-pitch-zones">
-            <div class="z-box high">
-              <div class="z-pct">75%</div>
-              <div class="z-label">Area 3×2 libera</div>
-            </div>
-            <div class="z-box mid">
-              <div class="z-pct">60%</div>
-              <div class="z-label">Area 3×2 marcato</div>
-            </div>
-            <div class="z-box mid">
-              <div class="z-pct">44%</div>
-              <div class="z-label">A giro dal limite</div>
-            </div>
-            <div class="z-box low">
-              <div class="z-pct">20%</div>
-              <div class="z-label">Da fuori area</div>
-            </div>
+      <div class="mini-pitch" style="max-width:520px;" aria-label="Schema delle zone di tiro">
+        <div class="mini-pitch-goal"></div>
+        <div class="mini-pitch-zones">
+          <div class="z-box high">
+            <div class="z-pct">75%</div>
+            <div class="z-label">Area 3×2 libera</div>
+          </div>
+          <div class="z-box mid">
+            <div class="z-pct">60%</div>
+            <div class="z-label">Area 3×2 (1 marcatore)</div>
+          </div>
+          <div class="z-box mid">
+            <div class="z-pct">44%</div>
+            <div class="z-label">A giro dal limite</div>
+          </div>
+          <div class="z-box low">
+            <div class="z-pct">20%</div>
+            <div class="z-label">Da fuori area</div>
           </div>
         </div>
+        <div style="margin-top:10px; text-align:center; font-size:0.78rem; font-weight:700; color:#fde047;">
+          Marcatura: -15% per ogni difensore adiacente • Porta vuota da fuori: 50%
+        </div>
+      </div>
+    </div>
+  </section>
 
-        <div class="shot-notes">
-          <div class="shot-row">
-            <div>
-              <strong>Area 3×2 (libero)</strong>
-              <span>Nessun difensore adiacente: il tiro più pulito possibile.</span>
-            </div>
-            <div class="shot-badge">75%</div>
+  <!-- 3B. COME FUNZIONANO I CONTRASTI -->
+  <section class="section-band" style="padding-top:0;">
+    <div class="container">
+      <div class="sec-head">
+        <span class="sec-eyebrow">Difesa &amp; duelli</span>
+        <h2>Come funzionano i contrasti</h2>
+        <p>Avvicina i tuoi difensori al portatore di palla per recuperare il possesso e ridurre le probabilità di tiro.</p>
+      </div>
+      <div class="mini-pitch" style="max-width:520px;" aria-label="Schema dei contrasti difensivi">
+        <div class="mini-pitch-zones">
+          <div class="z-box high">
+            <div class="z-pct">-15%</div>
+            <div class="z-label">Al tiro per ogni marcatore</div>
           </div>
-          <div class="shot-row">
-            <div>
-              <strong>Area 3×2 (marcato)</strong>
-              <span>Un difensore adiacente toglie il 15% (un <em>Armadio</em> toglie il 35%).</span>
-            </div>
-            <div class="shot-badge">60%</div>
+          <div class="z-box mid">
+            <div class="z-pct">Raddoppio</div>
+            <div class="z-label">2 difensori adiacenti sul pallone</div>
           </div>
-          <div class="shot-row">
-            <div>
-              <strong>A giro dal limite</strong>
-              <span>1 casella fuori dall'area 3×2 con corridoio libero verso il palo.</span>
-            </div>
-            <div class="shot-badge">44%</div>
+          <div class="z-box high">
+            <div class="z-pct">+25%</div>
+            <div class="z-label">Cagnaccio nella propria metà</div>
           </div>
-          <div class="shot-row">
-            <div>
-              <strong>Da fuori area</strong>
-              <span>Tentativo disperato — sale al <strong>50%</strong> se la porta è vuota.</span>
-            </div>
-            <div class="shot-badge">20%</div>
+          <div class="z-box low">
+            <div class="z-pct">Boa</div>
+            <div class="z-label">Annulla fino a 2 raddoppi</div>
           </div>
+        </div>
+        <div style="margin-top:10px; text-align:center; font-size:0.78rem; font-weight:700; color:#fde047;">
+          Con Armadio: -35% sul tiro avversario • Con Rapace / Freccia: malus nei contrasti
         </div>
       </div>
     </div>
@@ -844,7 +822,7 @@
 <footer>
   <div class="container" style="display:flex; flex-direction:inherit; justify-content:inherit; gap:6px;">
     <span>© 2026 Kickmind • Calcetto tattico 5vs5 a turni</span>
-    <span><a href="index-v5.html" style="text-decoration:underline; text-underline-offset:3px;">Torna alla Home</a></span>
+    <span><a href="index.html" style="text-decoration:underline; text-underline-offset:3px;">Torna alla Home</a></span>
   </div>
 </footer>
 
