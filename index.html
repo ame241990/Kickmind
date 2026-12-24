@@ -1196,13 +1196,11 @@
         <div class="ticket-divider"></div>
 
         <div class="ticket-form-col">
-          <form class="wl-form" onsubmit="submitWaitlist(event)">
-            <input type="text" id="wlTeam" placeholder="Nome squadra (es. Atletico Pino)" required>
-            <input type="email" id="wlEmail" placeholder="La tua email per l'account" required>
-            <button type="submit" class="btn-gold">Iscriviti alla Stagione 1 →</button>
-            <div class="wl-note">Zero spam e zero pay-to-win: usi l'email per confermare l'account e accedere al Torneo dei Fondatori.</div>
-            <div class="wl-msg" id="wlMsg"></div>
-          </form>
+          <div class="wl-form">
+            <a href="account.html?tab=register" class="btn-gold" style="text-align:center; display:inline-flex; align-items:center; justify-content:center;">Crea il tuo account →</a>
+            <a href="account.html?tab=login" class="mode-pill" style="padding:11px 14px; font-size:0.86rem; text-align:center;">Hai già un account? Accedi</a>
+            <div class="wl-note">Zero spam e zero pay-to-win: bastano Nome squadra, Email e Password per entrare nel Torneo dei Fondatori.</div>
+          </div>
         </div>
       </div>
     </div>
@@ -1326,93 +1324,6 @@
     window._toastTimer = setTimeout(() => { t.style.display = 'none'; }, 2400);
   }
 
-  const SUPABASE_URL = 'https://kegtjxjictigohkqeemp.supabase.co';
-  const SUPABASE_KEY = 'sb_publishable_dk8hx5RZtsScgIBEdUjw7A_p69rmcAQ';
-
-  async function submitWaitlist(e) {
-    e.preventDefault();
-    const form = e.target;
-    const teamInput = document.getElementById('wlTeam');
-    const emailInput = document.getElementById('wlEmail');
-    const submitBtn = form.querySelector('button[type="submit"]');
-    const msg = document.getElementById('wlMsg');
-
-    const team = teamInput.value.trim();
-    const email = emailInput.value.trim().toLowerCase();
-    if (!team || !email) return;
-
-    const originalBtnText = submitBtn.textContent;
-    submitBtn.disabled = true;
-    submitBtn.textContent = 'Salvataggio in corso...';
-    msg.style.display = 'none';
-
-    const showFeedback = (text, type) => {
-      msg.style.display = 'block';
-      msg.textContent = text;
-      if (type === 'ok') {
-        msg.style.color = '#86efac';
-        msg.style.background = 'rgba(22, 163, 74, 0.2)';
-        msg.style.borderColor = 'rgba(74, 222, 128, 0.55)';
-      } else if (type === 'warn') {
-        msg.style.color = '#fde047';
-        msg.style.background = 'rgba(245, 158, 11, 0.18)';
-        msg.style.borderColor = 'rgba(250, 204, 21, 0.55)';
-      } else {
-        msg.style.color = '#fca5a5';
-        msg.style.background = 'rgba(239, 68, 68, 0.18)';
-        msg.style.borderColor = 'rgba(248, 113, 113, 0.55)';
-      }
-    };
-
-    try {
-      const res = await fetch(`${SUPABASE_URL}/rest/v1/waitlist`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'apikey': SUPABASE_KEY,
-          'Authorization': `Bearer ${SUPABASE_KEY}`,
-          'Prefer': 'return=minimal'
-        },
-        body: JSON.stringify({
-          team_name: team,
-          email: email,
-          source: 'landing_page'
-        })
-      });
-
-      if (res.ok) {
-        try {
-          localStorage.setItem('kickmind_waitlist_registered', JSON.stringify({ team, email }));
-        } catch (err) {}
-        showFeedback(`Iscrizione registrata! "${team}" è ufficialmente nel Torneo dei Fondatori.`, 'ok');
-        form.reset();
-        return;
-      }
-
-      let errData = {};
-      try { errData = await res.json(); } catch (err) {}
-
-      if (res.status === 409 || errData.code === '23505') {
-        const errText = `${errData.message || ''} ${errData.details || ''}`.toLowerCase();
-        if (errText.includes('team_name') || errText.includes('idx_waitlist_team_name')) {
-          showFeedback(`Il nome squadra "${team}" è già stato scelto. Scegline un altro!`, 'warn');
-        } else if (errText.includes('email')) {
-          showFeedback('Questa email risulta già iscritta al Torneo dei Fondatori!', 'warn');
-        } else {
-          showFeedback('Questa email o questo nome squadra risultano già registrati!', 'warn');
-        }
-      } else {
-        console.error('Supabase waitlist error:', res.status, errData);
-        showFeedback('Errore nel salvataggio. Riprova tra qualche secondo.', 'err');
-      }
-    } catch (err) {
-      console.error('Network error:', err);
-      showFeedback('Errore di connessione. Controlla la rete e riprova.', 'err');
-    } finally {
-      submitBtn.disabled = false;
-      submitBtn.textContent = originalBtnText;
-    }
-  }
 </script>
 </body>
 </html>
