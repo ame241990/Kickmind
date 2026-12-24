@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Il sistema delle serie — Kickmind Calcetto Tattico 5vs5</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,700;0,800;0,900;1,800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-deep: #145028;
+    --bg-pitch: #186030;
+    --bg-board: #124824;
+    --panel: rgba(10, 44, 22, 0.78);
+    --panel-dark: rgba(9, 38, 19, 0.86);
+    --chalk: #ffffff;
+    --muted: #d7f0de;
+    --border: rgba(255, 255, 255, 0.28);
+    --green: #22c55e;
+    --green-bright: #4ade80;
+    --gold: #f59e0b;
+    --gold-bright: #facc15;
+    --sky: #38bdf8;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background-color: var(--bg-deep);
+    color: var(--chalk);
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    line-height: 1.5;
+    min-height: 100vh;
+    position: relative;
+    overflow-x: hidden;
+  }
+
+  .bg-field {
+    position: fixed;
+    inset: 0;
+    z-index: -2;
+    pointer-events: none;
+    background-color: var(--bg-pitch);
+    background-image:
+      radial-gradient(ellipse 90% 55% at 50% -10%, rgba(134, 239, 172, 0.2) 0%, transparent 65%),
+      repeating-conic-gradient(
+        rgba(0, 0, 0, 0.09) 0% 25%,
+        transparent 0% 50%
+      );
+    background-size: 100% 100%, 112px 112px;
+  }
+
+  .bg-grain {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    opacity: 0.22;
+    background-image:
+      repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.1) 0px, rgba(255, 255, 255, 0.1) 1.5px, transparent 1.5px, transparent 112px),
+      repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.1) 0px, rgba(255, 255, 255, 0.1) 1.5px, transparent 1.5px, transparent 112px);
+    mask-image: radial-gradient(ellipse 100% 80% at 50% 35%, #000 15%, transparent 88%);
+    -webkit-mask-image: radial-gradient(ellipse 100% 80% at 50% 35%, #000 15%, transparent 88%);
+  }
+
+  a { color: inherit; text-decoration: none; }
+
+  .container {
+    width: 100%;
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 0 16px;
+  }
+
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: rgba(13, 62, 30, 0.92);
+    backdrop-filter: blur(10px);
+    border-bottom: 2px solid rgba(255, 255, 255, 0.65);
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.18);
+  }
+
+  .nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 62px;
+    gap: 10px;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    font-family: "Barlow Condensed", sans-serif;
+    font-weight: 900;
+    font-size: 1.5rem;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  .brand-badge {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background: linear-gradient(145deg, #22c55e, #0f5132);
+    border: 2px solid var(--chalk);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 0 18px rgba(34, 197, 94, 0.45);
+  }
+
+  .brand span em {
+    color: var(--gold-bright);
+    font-style: normal;
+  }
+
+  .nav-links {
+    display: none;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .nav-link {
+    font-size: 0.84rem;
+    font-weight: 600;
+    color: var(--muted);
+    padding: 8px 11px;
+    border-radius: 8px;
+    transition: 0.15s;
+  }
+  .nav-link:hover, .nav-link.active {
+    color: var(--chalk);
+    background: rgba(245, 242, 232, 0.08);
+  }
+  .nav-link.active { color: var(--gold-bright); }
+
+  .btn-nav-play {
+    background: linear-gradient(135deg, #facc15, #f59e0b);
+    color: #0b1410;
+    padding: 8px 15px;
+    border-radius: 9px;
+    font-weight: 900;
+    font-size: 0.84rem;
+    border: none;
+    cursor: pointer;
+    box-shadow: 0 4px 16px rgba(245, 158, 11, 0.35);
+    margin-left: 6px;
+  }
+
+  .mobile-menu-btn {
+    background: rgba(255, 255, 255, 0.12);
+    color: #fff;
+    border: 1.5px solid rgba(255, 255, 255, 0.55);
+    border-radius: 9px;
+    padding: 7px 11px;
+    font-size: 1.05rem;
+    cursor: pointer;
+  }
+
+  .mobile-drawer {
+    display: none;
+    flex-direction: column;
+    gap: 4px;
+    padding: 10px 16px 16px;
+    background: rgba(12, 56, 27, 0.98);
+    border-bottom: 1.5px solid rgba(255, 255, 255, 0.4);
+  }
+  .mobile-drawer.open { display: flex; }
+
+  .hero {
+    padding: 32px 0 22px;
+    text-align: center;
+  }
+
+  .hero-kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(9, 44, 21, 0.72);
+    border: 1.5px solid rgba(255, 255, 255, 0.7);
+    color: #ffffff;
+    font-size: 0.72rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.95px;
+    padding: 5px 13px;
+    border-radius: 999px;
+    margin-bottom: 12px;
+  }
+
+  .hero h1 {
+    font-family: "Barlow Condensed", sans-serif;
+    font-size: clamp(2.4rem, 9vw, 4rem);
+    line-height: 0.96;
+    font-weight: 900;
+    text-transform: uppercase;
+    margin: 0 auto 10px;
+    max-width: 720px;
+  }
+  .hero h1 span { color: var(--gold-bright); }
+
+  .hero p {
+    color: #e6f5ea;
+    font-size: 0.96rem;
+    margin: 0 auto 18px;
+    max-width: 620px;
+  }
+
+  .section-band { padding: 32px 0; }
+  .section-band.chalk-tint {
+    background: rgba(10, 46, 22, 0.4);
+    border-top: 1.5px solid rgba(255, 255, 255, 0.36);
+    border-bottom: 1.5px solid rgba(255, 255, 255, 0.36);
+  }
+
+  .sec-head { margin-bottom: 16px; }
+  .sec-eyebrow {
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--gold-bright);
+    margin-bottom: 3px;
+    display: block;
+  }
+  .sec-head h2 {
+    font-family: "Barlow Condensed", sans-serif;
+    font-size: clamp(1.75rem, 5vw, 2.35rem);
+    font-weight: 900;
+    text-transform: uppercase;
+    line-height: 1.02;
+    margin-bottom: 5px;
+  }
+  .sec-head p {
+    color: var(--muted);
+    font-size: 0.9rem;
+    max-width: 640px;
+  }
+
+  /* TABELLA FASCE E COSTI */
+  .tiers-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .tier-card {
+    background: rgba(10, 44, 22, 0.84);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    border-radius: 16px;
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .tier-card.free { border-color: rgba(74, 222, 128, 0.55); }
+  .tier-card.mid { border-color: rgba(56, 189, 248, 0.5); }
+  .tier-card.top {
+    background: linear-gradient(145deg, rgba(15, 68, 34, 0.9), rgba(9, 40, 20, 0.94));
+    border: 1.5px solid rgba(250, 204, 21, 0.65);
+  }
+
+  .tier-label {
+    font-size: 0.72rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: var(--muted);
+  }
+  .tier-card.free .tier-label { color: #86efac; }
+  .tier-card.mid .tier-label { color: #7dd3fc; }
+  .tier-card.top .tier-label { color: #fde047; }
+
+  .tier-name {
+    font-family: "Barlow Condensed", sans-serif;
+    font-size: 1.65rem;
+    font-weight: 900;
+    text-transform: uppercase;
+    line-height: 1.05;
+  }
+
+  .tier-price {
+    font-family: "Barlow Condensed", sans-serif;
+    font-size: 2.2rem;
+    font-weight: 900;
+    color: #fff;
+    line-height: 1;
+  }
+  .tier-price small {
+    font-family: "Inter", sans-serif;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--muted);
+  }
+
+  .tier-card p {
+    font-size: 0.86rem;
+    color: #e2e8f0;
+  }
+
+  /* CARD REGOLE */
+  .rules-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  .rule-card {
+    background: rgba(10, 44, 22, 0.82);
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    border-radius: 14px;
+    padding: 15px;
+  }
+  .rule-card h3 {
+    font-family: "Barlow Condensed", sans-serif;
+    font-size: 1.3rem;
+    font-weight: 900;
+    text-transform: uppercase;
+    color: var(--gold-bright);
+    margin-bottom: 4px;
+  }
+  .rule-card p {
+    font-size: 0.86rem;
+    color: #e2e8f0;
+  }
+
+  .note-box {
+    margin-top: 14px;
+    background: rgba(9, 44, 21, 0.78);
+    border: 1px solid rgba(255, 255, 255, 0.34);
+    border-radius: 14px;
+    padding: 14px 16px;
+    font-size: 0.86rem;
+    color: #f0fdf4;
+  }
+
+  .cta-box {
+    background: linear-gradient(135deg, rgba(15, 74, 36, 0.94), rgba(8, 38, 19, 0.96));
+    border: 1.5px solid rgba(255, 255, 255, 0.65);
+    border-radius: 18px;
+    padding: 24px 18px;
+    text-align: center;
+  }
+  .cta-box h2 {
+    font-family: "Barlow Condensed", sans-serif;
+    font-size: 1.95rem;
+    font-weight: 900;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+  .cta-box p {
+    font-size: 0.9rem;
+    color: #e2e8f0;
+    margin-bottom: 16px;
+  }
+  .btn-gold {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    max-width: 340px;
+    background: linear-gradient(135deg, #fde047 0%, #f59e0b 100%);
+    color: #0b1410;
+    padding: 14px 20px;
+    border-radius: 12px;
+    font-family: "Barlow Condensed", sans-serif;
+    font-weight: 900;
+    font-size: 1.3rem;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+    box-shadow: 0 8px 22px rgba(245, 158, 11, 0.4);
+  }
+
+  footer {
+    border-top: 1.5px solid rgba(255, 255, 255, 0.42);
+    background: rgba(10, 44, 22, 0.55);
+    padding: 22px 0 30px;
+    font-size: 0.78rem;
+    color: #f0fdf4;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    text-align: center;
+  }
+
+  @media (min-width: 760px) {
+    .nav-links { display: flex; }
+    .mobile-menu-btn, .mobile-drawer { display: none !important; }
+    .tiers-grid { grid-template-columns: repeat(3, 1fr); }
+    .rules-grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    footer { flex-direction: row; justify-content: space-between; text-align: left; }
+  }
+</style>
+</head>
+<body>
+
+<div class="bg-field" aria-hidden="true"></div>
+<div class="bg-grain" aria-hidden="true"></div>
+
+<header>
+  <div class="container nav">
+    <a href="index.html" class="brand">
+      <div class="brand-badge">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="9"></circle>
+          <polygon points="12,7 16,10 14.5,15 9.5,15 8,10" fill="#fff" stroke="none"></polygon>
+        </svg>
+      </div>
+      <span>KICK<em>MIND</em></span>
+    </a>
+
+    <nav class="nav-links" aria-label="Navigazione principale">
+      <a href="index.html" class="nav-link">Home</a>
+      <a href="regole.html" class="nav-link">Regole</a>
+      <a href="serie.html" class="nav-link active">Il sistema delle serie</a>
+      <a href="index.html#iscrizione" class="nav-link" style="color:#fde047;">Fondatori</a>
+      <a href="play.html?mode=bot" class="btn-nav-play">Gioca →</a>
+    </nav>
+
+    <button class="mobile-menu-btn" onclick="document.getElementById('mobileDrawer').classList.toggle('open')" aria-label="Apri menu">☰</button>
+  </div>
+
+  <div class="mobile-drawer" id="mobileDrawer">
+    <a href="index.html" class="nav-link">← Torna alla Home</a>
+    <a href="regole.html" class="nav-link">Regole del gioco</a>
+    <a href="serie.html" class="nav-link active">Il sistema delle serie</a>
+    <a href="index.html#iscrizione" class="nav-link" style="color:#fde047;">🔥 Torneo dei Fondatori • S1</a>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="container">
+      <div class="hero-kicker">Trasparenza totale • 10 Serie</div>
+      <h1>Il sistema delle <span>serie</span></h1>
+      <p>La <strong>Stagione 1 (Torneo dei Fondatori)</strong> è aperta e gratuita per tutti. Dalla Stagione 2 in poi si apre la piramide a 10 serie con quote chiare e <strong>zero pay-to-win</strong>.</p>
+    </div>
+  </section>
+
+  <section class="section-band chalk-tint">
+    <div class="container">
+      <div class="sec-head">
+        <span class="sec-eyebrow">Costi dalla Stagione 2</span>
+        <h2>Quanto costa partecipare</h2>
+        <p>Nessun abbonamento nascosto e nessun vantaggio in campo: la quota paga solo l'iscrizione alla singola stagione mensile della tua serie.</p>
+      </div>
+
+      <div class="tiers-grid">
+        <div class="tier-card free">
+          <span class="tier-label">Accesso libero</span>
+          <div class="tier-name">10ª Serie (Base)</div>
+          <div class="tier-price">Gratis <small>/ sempre</small></div>
+          <p>Include anche l'intera <strong>Stagione 1 (Torneo dei Fondatori)</strong>, le partite contro Il Mister e le sfide 1v1 via link WhatsApp.</p>
+        </div>
+
+        <div class="tier-card mid">
+          <span class="tier-label">Fascia intermedia</span>
+          <div class="tier-name">Dalla 9ª alla 6ª Serie</div>
+          <div class="tier-price">3€ <small>/ stagione (1 mese)</small></div>
+          <p>Quando conquisti la promozione puoi scegliere se rinnovare la partecipazione per la nuova stagione mensile nella tua serie.</p>
+        </div>
+
+        <div class="tier-card top">
+          <span class="tier-label">Fascia alta</span>
+          <div class="tier-name">Dalla 5ª alla 1ª Serie</div>
+          <div class="tier-price">5€ <small>/ stagione (1 mese)</small></div>
+          <p>Il livello competitivo più alto de <strong>La Scalata</strong>, con storico avanzato, sfide dirette tra i migliori allenatori e albo d'oro stagionale.</p>
+        </div>
+      </div>
+
+      <div class="note-box">
+        <strong>Pagamento unico, zero sorprese:</strong> ogni stagione dura <strong>1 mese</strong> e non prevede addebiti automatici. Se vieni promosso o retrocedi, vedi prima in che serie sei e decidi liberamente se iscriverti alla stagione successiva. Chi sceglie di non pagare continua sempre a giocare gratis nella 10ª serie e nelle amichevoli.
+      </div>
+    </div>
+  </section>
+
+  <section class="section-band">
+    <div class="container">
+      <div class="sec-head">
+        <span class="sec-eyebrow">Come funziona La Scalata</span>
+        <h2>Promozioni, Elo e regole</h2>
+        <p>Una piramide pulita, uguale per tutti, dove conta solo quanto leggi bene la partita.</p>
+      </div>
+
+      <div class="rules-grid">
+        <div class="rule-card">
+          <h3>Partenza unica (Stagione 1)</h3>
+          <p>Nel <strong>Torneo dei Fondatori</strong> partiamo tutti insieme dalla divisione base, senza limiti di iscritti. Le serie superiori si popolano stagione dopo stagione sul campo.</p>
+        </div>
+
+        <div class="rule-card">
+          <h3>Promozione del top 30%</h3>
+          <p>A fine mese il <strong>top 30%</strong> degli allenatori attivi in classifica sale alla serie superiore. In futuro la quota potrà essere ristretta man mano che la community cresce.</p>
+        </div>
+
+        <div class="rule-card">
+          <h3>Elo unico + Il Mister</h3>
+          <p>La classifica si basa su un sistema <strong>Elo</strong>: contano la forza dell'avversario e il risultato. <strong>Il Mister</strong> garantisce avversari sempre disponibili quando mancano sfidanti online.</p>
+        </div>
+
+        <div class="rule-card">
+          <h3>Minimo 5 partite al mese</h3>
+          <p>Per entrare in zona promozione bastano <strong>5 partite giocate nel mese</strong>. Una soglia pensata per non penalizzare chi ha poco tempo e per evitare che qualcuno si fermi dopo 2 vittorie.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-band" style="padding-top:0;">
+    <div class="container">
+      <div class="cta-box">
+        <h2>La Stagione 1 è gratuita per tutti</h2>
+        <p>Crea il tuo account per entrare nel Torneo dei Fondatori, salvare il tuo Elo e conquistare la promozione sul campo.</p>
+        <a href="index.html#iscrizione" class="btn-gold">Iscriviti al Torneo dei Fondatori →</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="container" style="display:flex; flex-direction:inherit; justify-content:inherit; gap:6px;">
+    <span>© 2026 Kickmind • Calcetto tattico 5vs5 a turni</span>
+    <span><a href="index.html" style="text-decoration:underline; text-underline-offset:3px;">Torna alla Home</a></span>
+  </div>
+</footer>
+
+</body>
+</html>

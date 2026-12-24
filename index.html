@@ -886,9 +886,10 @@
 
     <nav class="nav-links" aria-label="Navigazione principale">
       <a href="regole.html" class="nav-link">Regole</a>
+      <a href="serie.html" class="nav-link">Il sistema delle serie</a>
       <a href="#archetipi" class="nav-link">Archetipi</a>
       <a href="#unico" class="nav-link">Perché è unico</a>
-      <a href="#iscrizione" class="nav-link" style="color:#fde047;">Torneo 1°</a>
+      <a href="#iscrizione" class="nav-link" style="color:#fde047;">Fondatori</a>
       <a href="#roadmap" class="nav-link soon" onclick="notifySoon('La Scalata'); return false;">
         La Scalata <span class="pill-soon">Presto</span>
       </a>
@@ -900,9 +901,10 @@
 
   <div class="mobile-drawer" id="mobileDrawer">
     <a href="regole.html" class="nav-link">Regole del gioco</a>
+    <a href="serie.html" class="nav-link">Il sistema delle serie</a>
     <a href="#archetipi" class="nav-link" onclick="toggleMobileMenu()">Carte Archetipo</a>
     <a href="#unico" class="nav-link" onclick="toggleMobileMenu()">Perché è unico</a>
-    <a href="#iscrizione" class="nav-link" style="color:#fde047;" onclick="toggleMobileMenu()">🔥 Founder Pass • Stagione 1</a>
+    <a href="#iscrizione" class="nav-link" style="color:#fde047;" onclick="toggleMobileMenu()">🔥 Torneo dei Fondatori • S1</a>
     <a href="#roadmap" class="nav-link soon" onclick="notifySoon('La Scalata'); toggleMobileMenu(); return false;">
       <span>La Scalata</span> <span class="pill-soon">Presto</span>
     </a>
@@ -1178,15 +1180,16 @@
       <div class="signup-card">
         <div>
           <div class="ticket-top-row">
-            <div class="signup-badge">Founder Pass • Stagione 1</div>
-            <div class="ticket-serial">KM-S01 / 16 POSTI</div>
+            <div class="signup-badge">Stagione 1 • La Scalata</div>
+            <div class="ticket-serial">TORNEO DEI FONDATORI • GRATIS</div>
           </div>
-          <h2>Prenota il tuo posto al 1° Torneo 1v1</h2>
-          <p>Sfida amici e fondatori con tabellone a eliminazione diretta via link WhatsApp e sblocca in anteprima <strong>La Scalata</strong>.</p>
+          <h2>Iscriviti al Torneo dei Fondatori</h2>
+          <p>La prima stagione mensile de <strong>La Scalata</strong> è aperta a tutti senza limiti di posti: partiamo insieme dalla divisione base per inaugurare la piramide a 10 serie.</p>
           <div class="signup-perks">
-            <div class="perk-item"><span class="perk-dot"></span><span>Tabellone 1v1 da 16 allenatori</span></div>
-            <div class="perk-item"><span class="perk-dot"></span><span>Anteprima su Gestione Club, Stamina e Mercato</span></div>
-            <div class="perk-item"><span class="perk-dot"></span><span>Badge "Allenatore Fondatore" della Stagione 1</span></div>
+            <div class="perk-item"><span class="perk-dot"></span><span>Elo unico (sfide reali e Il Mister) • min. 5 partite/mese</span></div>
+            <div class="perk-item"><span class="perk-dot"></span><span>A fine mese il top 30% conquista la promozione alla serie superiore</span></div>
+            <div class="perk-item"><span class="perk-dot"></span><span>Iscrizione gratuita • <a href="serie.html" style="color:#fde047; text-decoration:underline; text-underline-offset:3px;">scopri Il sistema delle serie →</a></span></div>
+            <div class="perk-item"><span class="perk-dot"></span><span>Account personale con storico, Elo e badge "Allenatore Fondatore"</span></div>
           </div>
         </div>
 
@@ -1195,9 +1198,9 @@
         <div class="ticket-form-col">
           <form class="wl-form" onsubmit="submitWaitlist(event)">
             <input type="text" id="wlTeam" placeholder="Nome squadra (es. Atletico Pino)" required>
-            <input type="email" id="wlEmail" placeholder="La tua email per l'invito" required>
-            <button type="submit" class="btn-gold">Prenota il tuo posto →</button>
-            <div class="wl-note">Zero spam: ti mandiamo solo il link di partenza del torneo.</div>
+            <input type="email" id="wlEmail" placeholder="La tua email per l'account" required>
+            <button type="submit" class="btn-gold">Iscriviti alla Stagione 1 →</button>
+            <div class="wl-note">Zero spam e zero pay-to-win: usi l'email per confermare l'account e accedere al Torneo dei Fondatori.</div>
             <div class="wl-msg" id="wlMsg"></div>
           </form>
         </div>
@@ -1381,7 +1384,7 @@
         try {
           localStorage.setItem('kickmind_waitlist_registered', JSON.stringify({ team, email }));
         } catch (err) {}
-        showFeedback(`Pass prenotato! "${team}" è ufficialmente in lista per il 1° Torneo.`, 'ok');
+        showFeedback(`Iscrizione registrata! "${team}" è ufficialmente nel Torneo dei Fondatori.`, 'ok');
         form.reset();
         return;
       }
@@ -1394,7 +1397,7 @@
         if (errText.includes('team_name') || errText.includes('idx_waitlist_team_name')) {
           showFeedback(`Il nome squadra "${team}" è già stato scelto. Scegline un altro!`, 'warn');
         } else if (errText.includes('email')) {
-          showFeedback('Questa email risulta già iscritta al 1° Torneo!', 'warn');
+          showFeedback('Questa email risulta già iscritta al Torneo dei Fondatori!', 'warn');
         } else {
           showFeedback('Questa email o questo nome squadra risultano già registrati!', 'warn');
         }
