@@ -3,10 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Il sistema delle serie — Kickmind Calcetto Tattico 5vs5</title>
+<title>Classifica e sistema delle serie — Kickmind Calcetto Tattico 5vs5</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,700;0,800;0,900;1,800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
   :root {
     --bg-deep: #145028;
@@ -22,6 +23,7 @@
     --gold: #f59e0b;
     --gold-bright: #facc15;
     --sky: #38bdf8;
+    --red: #f87171;
   }
 
   * {
@@ -226,6 +228,14 @@
   }
 
   .sec-head { margin-bottom: 16px; }
+  .sec-head-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
   .sec-eyebrow {
     font-size: 0.72rem;
     font-weight: 800;
@@ -235,7 +245,7 @@
     margin-bottom: 3px;
     display: block;
   }
-  .sec-head h2 {
+  .sec-head h2, .sec-head-row h2 {
     font-family: "Barlow Condensed", sans-serif;
     font-size: clamp(1.75rem, 5vw, 2.35rem);
     font-weight: 900;
@@ -243,10 +253,300 @@
     line-height: 1.02;
     margin-bottom: 5px;
   }
-  .sec-head p {
+  .sec-head p, .sec-head-row p {
     color: var(--muted);
     font-size: 0.9rem;
     max-width: 640px;
+  }
+
+  /* CLASSIFICA LIVE */
+  .lb-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .lb-select {
+    background: rgba(8, 36, 18, 0.92);
+    color: #fff;
+    border: 1.5px solid rgba(255, 255, 255, 0.35);
+    border-radius: 10px;
+    padding: 8px 12px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    outline: none;
+    cursor: pointer;
+  }
+  .lb-select:focus { border-color: var(--gold-bright); }
+
+  .btn-refresh {
+    background: rgba(255, 255, 255, 0.1);
+    color: #fff;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    border-radius: 10px;
+    padding: 8px 13px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: 0.15s;
+  }
+  .btn-refresh:hover { background: rgba(255, 255, 255, 0.2); }
+  .btn-refresh:disabled { opacity: 0.6; cursor: wait; }
+
+  .lb-stats-strip {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .lb-stat {
+    background: rgba(9, 40, 20, 0.86);
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    border-radius: 12px;
+    padding: 10px 12px;
+    text-align: center;
+  }
+  .lb-stat strong {
+    display: block;
+    font-family: "Barlow Condensed", sans-serif;
+    font-size: 1.55rem;
+    font-weight: 900;
+    color: var(--gold-bright);
+    line-height: 1.05;
+  }
+  .lb-stat span {
+    font-size: 0.72rem;
+    color: var(--muted);
+    font-weight: 600;
+  }
+
+  .my-rank-banner {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    background: linear-gradient(135deg, rgba(250, 204, 21, 0.18), rgba(22, 163, 74, 0.2));
+    border: 1.5px solid rgba(250, 204, 21, 0.65);
+    border-radius: 14px;
+    padding: 12px 15px;
+    margin-bottom: 12px;
+    font-size: 0.88rem;
+  }
+  .my-rank-banner.visible { display: flex; }
+  .my-rank-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .my-rank-pos {
+    font-family: "Barlow Condensed", sans-serif;
+    font-size: 1.8rem;
+    font-weight: 900;
+    color: var(--gold-bright);
+    line-height: 1;
+    min-width: 40px;
+  }
+  .my-rank-team {
+    font-weight: 800;
+    color: #fff;
+    display: block;
+  }
+  .my-rank-sub {
+    font-size: 0.76rem;
+    color: var(--muted);
+  }
+  .my-rank-right {
+    text-align: right;
+    font-size: 0.84rem;
+    font-weight: 700;
+  }
+  .my-rank-elo {
+    font-family: "Barlow Condensed", sans-serif;
+    font-size: 1.55rem;
+    font-weight: 900;
+    color: #fff;
+    line-height: 1;
+  }
+
+  .lb-card {
+    background: rgba(9, 40, 20, 0.9);
+    border: 1.5px solid rgba(255, 255, 255, 0.32);
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.28);
+  }
+
+  .lb-table-wrap {
+    width: 100%;
+    overflow-x: auto;
+  }
+
+  table.lb-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.88rem;
+  }
+  table.lb-table thead th {
+    background: rgba(6, 28, 14, 0.9);
+    color: var(--muted);
+    font-size: 0.72rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    padding: 11px 12px;
+    text-align: left;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.18);
+    white-space: nowrap;
+  }
+  table.lb-table thead th.num,
+  table.lb-table tbody td.num {
+    text-align: right;
+  }
+  table.lb-table thead th.center,
+  table.lb-table tbody td.center {
+    text-align: center;
+  }
+
+  table.lb-table tbody tr {
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    transition: background 0.12s;
+  }
+  table.lb-table tbody tr:last-child { border-bottom: none; }
+  table.lb-table tbody tr:hover { background: rgba(255, 255, 255, 0.05); }
+  table.lb-table tbody tr.is-me {
+    background: rgba(250, 204, 21, 0.12);
+    box-shadow: inset 3px 0 0 var(--gold-bright);
+  }
+  table.lb-table tbody tr.is-promo {
+    background: rgba(34, 197, 94, 0.07);
+  }
+  table.lb-table tbody tr.is-promo.is-me {
+    background: rgba(250, 204, 21, 0.16);
+  }
+
+  table.lb-table tbody td {
+    padding: 11px 12px;
+    vertical-align: middle;
+  }
+
+  .rank-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 28px;
+    height: 26px;
+    border-radius: 7px;
+    font-family: "Barlow Condensed", sans-serif;
+    font-weight: 900;
+    font-size: 1.05rem;
+    background: rgba(255, 255, 255, 0.09);
+    color: #fff;
+  }
+  .rank-pill.r1 { background: linear-gradient(135deg, #fde047, #f59e0b); color: #0b1410; }
+  .rank-pill.r2 { background: linear-gradient(135deg, #e2e8f0, #94a3b8); color: #0b1410; }
+  .rank-pill.r3 { background: linear-gradient(135deg, #fdba74, #c2410c); color: #0b1410; }
+
+  .team-cell {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 700;
+    color: #fff;
+    flex-wrap: wrap;
+  }
+  .badge-founder {
+    font-size: 0.66rem;
+    font-weight: 800;
+    color: #fde047;
+    background: rgba(250, 204, 21, 0.16);
+    border: 1px solid rgba(250, 204, 21, 0.55);
+    padding: 1px 6px;
+    border-radius: 999px;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    white-space: nowrap;
+  }
+  .badge-me {
+    font-size: 0.64rem;
+    font-weight: 800;
+    color: #0b1410;
+    background: var(--gold-bright);
+    padding: 1px 6px;
+    border-radius: 999px;
+    text-transform: uppercase;
+  }
+
+  .elo-val {
+    font-family: "Barlow Condensed", sans-serif;
+    font-weight: 900;
+    font-size: 1.25rem;
+    letter-spacing: 0.3px;
+    color: #fff;
+  }
+
+  .matches-pill {
+    display: inline-block;
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.1);
+    color: var(--muted);
+    white-space: nowrap;
+  }
+  .matches-pill.ok {
+    background: rgba(34, 197, 94, 0.2);
+    color: #86efac;
+    border: 1px solid rgba(74, 222, 128, 0.45);
+  }
+
+  .status-badge {
+    display: inline-block;
+    font-size: 0.7rem;
+    font-weight: 800;
+    padding: 2px 8px;
+    border-radius: 999px;
+    white-space: nowrap;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+  }
+  .status-promo {
+    background: rgba(34, 197, 94, 0.22);
+    color: #86efac;
+    border: 1px solid rgba(74, 222, 128, 0.55);
+  }
+  .status-active {
+    background: rgba(56, 189, 248, 0.16);
+    color: #7dd3fc;
+    border: 1px solid rgba(56, 189, 248, 0.4);
+  }
+  .status-wait {
+    background: rgba(255, 255, 255, 0.08);
+    color: #cbd5e1;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+  }
+
+  .lb-empty {
+    padding: 28px 18px;
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+  .lb-empty strong { color: #fff; display: block; margin-bottom: 4px; }
+
+  .lb-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 14px;
+    background: rgba(6, 28, 14, 0.65);
+    border-top: 1px solid rgba(255, 255, 255, 0.14);
+    font-size: 0.76rem;
+    color: var(--muted);
   }
 
   /* TABELLA FASCE E COSTI */
@@ -394,6 +694,11 @@
     text-align: center;
   }
 
+  @media (max-width: 560px) {
+    .col-series-hide { display: none; }
+    table.lb-table thead th, table.lb-table tbody td { padding: 10px 8px; }
+  }
+
   @media (min-width: 760px) {
     .nav-links { display: flex; }
     .mobile-menu-btn, .mobile-drawer { display: none !important; }
@@ -423,8 +728,8 @@
     <nav class="nav-links" aria-label="Navigazione principale">
       <a href="index.html" class="nav-link">Home</a>
       <a href="regole.html" class="nav-link">Regole</a>
-      <a href="serie.html" class="nav-link active">Il sistema delle serie</a>
-      <a href="index.html#iscrizione" class="nav-link" style="color:#fde047;">Fondatori</a>
+      <a href="serie.html" class="nav-link active">Classifica &amp; Serie</a>
+      <a href="account.html" class="nav-link" id="navAccountLink">Account</a>
       <a href="play.html?mode=bot" class="btn-nav-play">Gioca →</a>
     </nav>
 
@@ -434,21 +739,107 @@
   <div class="mobile-drawer" id="mobileDrawer">
     <a href="index.html" class="nav-link">← Torna alla Home</a>
     <a href="regole.html" class="nav-link">Regole del gioco</a>
-    <a href="serie.html" class="nav-link active">Il sistema delle serie</a>
-    <a href="index.html#iscrizione" class="nav-link" style="color:#fde047;">🔥 Torneo dei Fondatori • S1</a>
+    <a href="serie.html" class="nav-link active">Classifica &amp; Serie</a>
+    <a href="account.html" class="nav-link" id="mobileAccountLink">Account allenatore</a>
   </div>
 </header>
 
 <main>
   <section class="hero">
     <div class="container">
-      <div class="hero-kicker">Trasparenza totale • 10 Serie</div>
-      <h1>Il sistema delle <span>serie</span></h1>
-      <p>La <strong>Stagione 1 (Torneo dei Fondatori)</strong> è aperta e gratuita per tutti. Dalla Stagione 2 in poi si apre la piramide a 10 serie con quote chiare e <strong>zero pay-to-win</strong>.</p>
+      <div class="hero-kicker">Stagione 1 • Torneo dei Fondatori</div>
+      <h1>Classifica e <span>serie</span></h1>
+      <p>Segui la classifica live del <strong>Torneo dei Fondatori</strong>, controlla la zona promozione del <strong>top 30%</strong> e scopri come funziona la piramide a 10 serie.</p>
     </div>
   </section>
 
-  <section class="section-band chalk-tint">
+  <!-- SEZIONE CLASSIFICA LIVE -->
+  <section class="section-band chalk-tint" id="classifica">
+    <div class="container">
+      <div class="sec-head-row">
+        <div>
+          <span class="sec-eyebrow">Aggiornata in tempo reale</span>
+          <h2>Classifica Live</h2>
+          <p>Ordinata per Elo. Raggiungi <strong>5 partite</strong> nel mese per entrare in zona promozione (top 30% degli attivi).</p>
+        </div>
+
+        <div class="lb-controls">
+          <select id="seriesFilter" class="lb-select" aria-label="Filtra per serie" onchange="loadLeaderboard()">
+            <option value="all">Tutte le serie</option>
+            <option value="10" selected>10ª Serie</option>
+            <option value="9">9ª Serie</option>
+            <option value="8">8ª Serie</option>
+            <option value="7">7ª Serie</option>
+            <option value="6">6ª Serie</option>
+            <option value="5">5ª Serie</option>
+            <option value="4">4ª Serie</option>
+            <option value="3">3ª Serie</option>
+            <option value="2">2ª Serie</option>
+            <option value="1">1ª Serie</option>
+          </select>
+          <button type="button" class="btn-refresh" id="refreshBtn" onclick="loadLeaderboard()">↻ Aggiorna</button>
+        </div>
+      </div>
+
+      <div class="lb-stats-strip">
+        <div class="lb-stat">
+          <strong id="lbTotalPlayers">—</strong>
+          <span>Allenatori</span>
+        </div>
+        <div class="lb-stat">
+          <strong id="lbActivePlayers">—</strong>
+          <span>Qualificati (5+)</span>
+        </div>
+        <div class="lb-stat">
+          <strong id="lbPromoSpots">—</strong>
+          <span>Posti promozione</span>
+        </div>
+      </div>
+
+      <div class="my-rank-banner" id="myRankBanner">
+        <div class="my-rank-left">
+          <div class="my-rank-pos" id="myRankPos">#—</div>
+          <div>
+            <span class="my-rank-team" id="myRankTeam">La tua squadra</span>
+            <span class="my-rank-sub" id="myRankSub">Serie — • 0/5 partite</span>
+          </div>
+        </div>
+        <div class="my-rank-right">
+          <div class="my-rank-elo" id="myRankElo">1000</div>
+          <span class="my-rank-sub" id="myRankStatus">Elo attuale</span>
+        </div>
+      </div>
+
+      <div class="lb-card">
+        <div class="lb-table-wrap">
+          <table class="lb-table" aria-label="Classifica allenatori Kickmind">
+            <thead>
+              <tr>
+                <th class="center" style="width:52px;">Pos</th>
+                <th>Squadra</th>
+                <th class="center col-series-hide">Serie</th>
+                <th class="num">Elo</th>
+                <th class="center">Partite</th>
+                <th class="center">Stato</th>
+              </tr>
+            </thead>
+            <tbody id="lbBody">
+              <tr>
+                <td colspan="6" class="lb-empty">Caricamento classifica in corso...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="lb-legend">
+          <span><strong>▲ Promozione</strong> = top 30% tra gli allenatori con almeno 5 partite nel mese</span>
+          <span id="lbUpdatedAt">In attesa di dati</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- COSTI -->
+  <section class="section-band">
     <div class="container">
       <div class="sec-head">
         <span class="sec-eyebrow">Costi dalla Stagione 2</span>
@@ -485,7 +876,8 @@
     </div>
   </section>
 
-  <section class="section-band">
+  <!-- REGOLE -->
+  <section class="section-band chalk-tint">
     <div class="container">
       <div class="sec-head">
         <span class="sec-eyebrow">Come funziona La Scalata</span>
@@ -517,12 +909,12 @@
     </div>
   </section>
 
-  <section class="section-band" style="padding-top:0;">
+  <section class="section-band">
     <div class="container">
       <div class="cta-box">
         <h2>La Stagione 1 è gratuita per tutti</h2>
         <p>Crea il tuo account per entrare nel Torneo dei Fondatori, salvare il tuo Elo e conquistare la promozione sul campo.</p>
-        <a href="index.html#iscrizione" class="btn-gold">Iscriviti al Torneo dei Fondatori →</a>
+        <a href="account.html" class="btn-gold">Vai al tuo account / Iscriviti →</a>
       </div>
     </div>
   </section>
@@ -535,5 +927,195 @@
   </div>
 </footer>
 
+<script>
+  const SUPABASE_URL = 'https://kegtjxjictigohkqeemp.supabase.co';
+  const SUPABASE_KEY = 'sb_publishable_dk8hx5RZtsScgIBEdUjw7A_p69rmcAQ';
+  const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+  const PROMO_MIN_MATCHES = 5;
+  const PROMO_RATIO = 0.30;
+  let currentUserId = null;
+
+  function escapeHtml(str) {
+    return String(str ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#039;');
+  }
+
+  async function loadLeaderboard() {
+    const filter = document.getElementById('seriesFilter').value;
+    const body = document.getElementById('lbBody');
+    const refreshBtn = document.getElementById('refreshBtn');
+    const updatedAt = document.getElementById('lbUpdatedAt');
+    const myBanner = document.getElementById('myRankBanner');
+
+    refreshBtn.disabled = true;
+    refreshBtn.textContent = '↻ ...';
+
+    let query = sb
+      .from('profiles')
+      .select('id, team_name, elo, current_series, is_founder, season_matches')
+      .order('elo', { ascending: false })
+      .order('season_matches', { ascending: false })
+      .order('team_name', { ascending: true })
+      .limit(200);
+
+    if (filter !== 'all') {
+      query = query.eq('current_series', parseInt(filter, 10));
+    }
+
+    const { data, error } = await query;
+
+    refreshBtn.disabled = false;
+    refreshBtn.textContent = '↻ Aggiorna';
+
+    if (error) {
+      body.innerHTML = `
+        <tr>
+          <td colspan="6" class="lb-empty">
+            <strong>Impossibile caricare la classifica</strong>
+            ${escapeHtml(error.message)}<br>
+            <span style="font-size:0.78rem;">Verifica che la tabella <code>profiles</code> abbia una policy RLS di lettura pubblica (<code>SELECT</code>).</span>
+          </td>
+        </tr>`;
+      document.getElementById('lbTotalPlayers').textContent = '—';
+      document.getElementById('lbActivePlayers').textContent = '—';
+      document.getElementById('lbPromoSpots').textContent = '—';
+      myBanner.classList.remove('visible');
+      return;
+    }
+
+    const rows = Array.isArray(data) ? data : [];
+    const total = rows.length;
+    const eligible = rows.filter(r => (r.season_matches || 0) >= PROMO_MIN_MATCHES);
+    const promoSpots = eligible.length > 0 ? Math.max(1, Math.ceil(eligible.length * PROMO_RATIO)) : 0;
+
+    // Calcola quali id rientrano nel top 30% degli attivi (per serie corrente se "all")
+    const promoIds = new Set();
+    if (filter !== 'all') {
+      eligible.slice(0, promoSpots).forEach(r => promoIds.add(r.id));
+    } else {
+      const bySeries = {};
+      eligible.forEach(r => {
+        const s = r.current_series || 10;
+        if (!bySeries[s]) bySeries[s] = [];
+        bySeries[s].push(r);
+      });
+      Object.values(bySeries).forEach(list => {
+        const spots = Math.max(1, Math.ceil(list.length * PROMO_RATIO));
+        list.slice(0, spots).forEach(r => promoIds.add(r.id));
+      });
+    }
+
+    document.getElementById('lbTotalPlayers').textContent = total;
+    document.getElementById('lbActivePlayers').textContent = eligible.length;
+    document.getElementById('lbPromoSpots').textContent = filter === 'all' ? promoIds.size : promoSpots;
+
+    const now = new Date();
+    updatedAt.textContent = 'Aggiornata alle ' + now.toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' });
+
+    if (rows.length === 0) {
+      body.innerHTML = `
+        <tr>
+          <td colspan="6" class="lb-empty">
+            <strong>Nessun allenatore in questa serie al momento</strong>
+            Gioca una partita dalla pagina <a href="play.html?mode=bot" style="color:#fde047; text-decoration:underline;">Gioca</a> o cambia filtro.
+          </td>
+        </tr>`;
+      myBanner.classList.remove('visible');
+      return;
+    }
+
+    let myRow = null;
+    let myRank = null;
+
+    body.innerHTML = rows.map((r, idx) => {
+      const rank = idx + 1;
+      const isMe = currentUserId && r.id === currentUserId;
+      const matches = r.season_matches || 0;
+      const isEligible = matches >= PROMO_MIN_MATCHES;
+      const isPromo = promoIds.has(r.id);
+
+      if (isMe) {
+        myRow = r;
+        myRank = rank;
+      }
+
+      const rankClass = rank === 1 ? 'r1' : rank === 2 ? 'r2' : rank === 3 ? 'r3' : '';
+      const trClasses = [];
+      if (isMe) trClasses.push('is-me');
+      if (isPromo) trClasses.push('is-promo');
+
+      let statusHtml = '<span class="status-badge status-wait">Min. 5</span>';
+      if (isPromo) {
+        statusHtml = '<span class="status-badge status-promo">▲ Promozione</span>';
+      } else if (isEligible) {
+        statusHtml = '<span class="status-badge status-active">Attivo</span>';
+      }
+
+      const teamBadges = [
+        r.is_founder ? '<span class="badge-founder">★ Fondatore</span>' : '',
+        isMe ? '<span class="badge-me">Tu</span>' : ''
+      ].join('');
+
+      return `
+        <tr class="${trClasses.join(' ')}">
+          <td class="center"><span class="rank-pill ${rankClass}">${rank}</span></td>
+          <td>
+            <div class="team-cell">
+              <span>${escapeHtml(r.team_name || 'Allenatore')}</span>
+              ${teamBadges}
+            </div>
+          </td>
+          <td class="center col-series-hide">${r.current_series || 10}ª</td>
+          <td class="num"><span class="elo-val">${r.elo ?? 1000}</span></td>
+          <td class="center"><span class="matches-pill ${isEligible ? 'ok' : ''}">${matches}/${PROMO_MIN_MATCHES}</span></td>
+          <td class="center">${statusHtml}</td>
+        </tr>`;
+    }).join('');
+
+    if (myRow) {
+      const matches = myRow.season_matches || 0;
+      const missing = Math.max(0, PROMO_MIN_MATCHES - matches);
+      document.getElementById('myRankPos').textContent = '#' + myRank;
+      document.getElementById('myRankTeam').textContent = myRow.team_name || 'La tua squadra';
+      document.getElementById('myRankSub').textContent = `${myRow.current_series || 10}ª Serie • ${matches}/${PROMO_MIN_MATCHES} partite` + (missing > 0 ? ` (mancano ${missing} per la zona promozione)` : '');
+      document.getElementById('myRankElo').textContent = myRow.elo ?? 1000;
+      document.getElementById('myRankStatus').textContent = promoIds.has(myRow.id)
+        ? '▲ In zona promozione'
+        : matches >= PROMO_MIN_MATCHES ? 'Qualificato per la classifica' : 'Da qualificare';
+      myBanner.classList.add('visible');
+    } else {
+      myBanner.classList.remove('visible');
+    }
+  }
+
+  (async function init() {
+    try {
+      const { data } = await sb.auth.getSession();
+      if (data?.session?.user) {
+        currentUserId = data.session.user.id;
+        const { data: myProfile } = await sb
+          .from('profiles')
+          .select('current_series, team_name')
+          .eq('id', currentUserId)
+          .maybeSingle();
+
+        if (myProfile) {
+          const filterEl = document.getElementById('seriesFilter');
+          filterEl.value = String(myProfile.current_series || 10);
+          document.getElementById('navAccountLink').textContent = myProfile.team_name || 'Profilo';
+          document.getElementById('mobileAccountLink').textContent = '👤 ' + (myProfile.team_name || 'Il mio account');
+        }
+      }
+    } catch (e) {
+      // ignore session read errors and still load public leaderboard
+    }
+    await loadLeaderboard();
+  })();
+</script>
 </body>
 </html>
