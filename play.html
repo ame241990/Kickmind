@@ -603,6 +603,7 @@
       <button class="btn-ai" style="background:#b45309;" onclick="UI.openModal('rosterModal')">⭐ Rosa</button>
       <button class="btn-ai" id="btnOnline" style="background:#059669;" onclick="UI.openModal('onlineModal')">🌐 Online 1v1</button>
       <button class="btn-rules" onclick="UI.openModal('rulesModal')">📖 Regole</button>
+      <a href="account.html" id="btnAccountLink" style="text-decoration:none; background:#1e293b; border:1px solid #475569; border-radius:8px; padding:6px 9px; font-weight:700; font-size:0.75rem; color:#fde047; display:inline-flex; align-items:center; gap:4px;">👤 Accedi</a>
     </div>
   </div>
 
@@ -654,6 +655,7 @@
     <div class="goal-sub" id="endGameSubtitle" style="margin-bottom:10px;">Triplice fischio al 90'</div>
     <div class="goal-score-pill" id="endGameScorePill" style="margin-bottom:12px;">ROSSO 0 - 0 BLU</div>
     <div class="end-stats-grid" id="endGameStats"></div>
+    <div id="endGameEloBox" style="display:none; background:#0f172a; border:1px solid #f59e0b; border-radius:10px; padding:8px 10px; margin-bottom:10px; font-size:0.78rem; color:#fde047; text-align:center;"></div>
     <div class="end-comment-box" id="endGameComment"></div>
     <div class="end-btn-row">
       <button class="btn-log" onclick="UI.closeModal('endGameModal'); UI.openModal('logModal')">📋 Vedi Log</button>
@@ -2735,6 +2737,8 @@ const Game = {
     this.pendingGoalReason = null;
     document.getElementById('goalModal').classList.remove('open');
     document.getElementById('endGameModal').classList.remove('open');
+    const eloBox = document.getElementById('endGameEloBox');
+    if (eloBox) { eloBox.style.display = 'none'; eloBox.innerHTML = ''; }
     const setup = Pitch.buildKickoff('red');
     this.state = {
       turn: 1,
@@ -3001,6 +3005,7 @@ const Game = {
       s.status = `Partita terminata! ${res}`;
       UI.render();
       UI.showEndGamePopup();
+      Account.recordMatchIfNeeded(s);
       if (Net.isOnline()) Net.pushState();
       return;
     }
@@ -3641,6 +3646,127 @@ const sbClient = (window.supabase && typeof window.supabase.createClient === 'fu
   ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY)
   : null;
 
+/* ============================================================================
+ * 4B. ACCOUNT ALLENATORE, SALVATAGGIO match_logs & ELO (SUPABASE RPC)
+ * ==========================================================================*/
+const Account = {
+  user: null,
+  profile: null,
+  misterElo: 1000,
+
+  async init() {
+    if (!sbClient) return;
+    try {
+      const { data } = await sbClient.auth.getSession();
+      this.user = data?.session?.user || null;
+      if (this.user) {
+        await this.refreshProfile();
+        this.bindToGameState();
+      }
+      this.updateButton();
+    } catch (e) {
+      console.warn('Account init warning:', e);
+    }
+  },
+
+  async refreshProfile() {
+    if (!sbClient || !this.user) return;
+    const { data } = await sbClient
+      .from('profiles')
+      .select('team_name, elo, current_series, is_founder, season_matches')
+      .eq('id', this.user.id)
+      .maybeSingle();
+    if (data) {
+      this.profile = data;
+      this.updateButton();
+    }
+  },
+
+  updateButton() {
+    const el = document.getElementById('btnAccountLink');
+    if (!el) return;
+    if (this.profile) {
+      el.textContent = `👤 ${this.profile.team_name} (${this.profile.elo})`;
+      el.title = `Serie ${this.profile.current_series}ª • ${this.profile.season_matches}/5 partite mese`;
+    } else if (this.user) {
+      el.textContent = '👤 Account';
+    } else {
+      el.textContent = '👤 Accedi';
+    }
+  },
+
+  bindToGameState() {
+    if (!this.user || !Game.state) return;
+    if (Net.isOnline()) {
+      if (Net.myTeam === 'red' && !Game.state.redPlayerId) {
+        Game.state.redPlayerId = this.user.id;
+      } else if (Net.myTeam === 'blue' && !Game.state.bluePlayerId) {
+        Game.state.bluePlayerId = this.user.id;
+      }
+    } else if (!Game.isTwoPlayer()) {
+      Game.state.redPlayerId = this.user.id;
+      Game.state.bluePlayerId = null;
+    }
+  },
+
+  async recordMatchIfNeeded(s) {
+    if (!sbClient || !s || !s.gameOver || s._loggedToDb) return;
+    this.bindToGameState();
+
+    const mode = Net.isOnline()
+      ? 'online_1v1'
+      : (Game.isTwoPlayer() ? 'local_2p' : (Game.isHybridLLM() ? 'hybrid_llm' : 'bot'));
+
+    // In modalità offline senza account né online, salva solo se vuoi telemetria
+    // Per evitare doppi salvataggi in Online 1v1, salva chi chiude l'ultima azione
+    s._loggedToDb = true;
+
+    const winner = s.score.red > s.score.blue ? 'red' : (s.score.blue > s.score.red ? 'blue' : 'draw');
+    const isVsMister = (mode === 'bot' || mode === 'hybrid_llm');
+    const payload = {
+      p_mode: mode,
+      p_winner: winner,
+      p_red_score: s.score.red,
+      p_blue_score: s.score.blue,
+      p_turns_played: s.turn,
+      p_app_version: 'v41',
+      p_report_json: {
+        stats: s.stats,
+        totalActions: s.totalActions
+      },
+      p_red_player_id: (mode === 'local_2p') ? null : (s.redPlayerId || (this.user && !Net.isOnline() ? this.user.id : null)),
+      p_blue_player_id: (mode === 'online_1v1') ? (s.bluePlayerId || null) : null,
+      p_mister_elo: isVsMister ? this.misterElo : null
+    };
+
+    try {
+      const { data, error } = await sbClient.rpc('record_match_result', payload);
+      if (error) {
+        console.warn('record_match_result error:', error.message);
+        s._loggedToDb = false;
+        return;
+      }
+      if (data && (payload.p_red_player_id || payload.p_blue_player_id)) {
+        const myIsRed = this.user && payload.p_red_player_id === this.user.id;
+        const myIsBlue = this.user && payload.p_blue_player_id === this.user.id;
+        const eloBox = document.getElementById('endGameEloBox');
+        if (eloBox && (myIsRed || myIsBlue)) {
+          const delta = myIsRed ? data.elo_delta_red : data.elo_delta_blue;
+          const newElo = myIsRed ? data.red_new_elo : data.blue_new_elo;
+          const matches = myIsRed ? data.red_season_matches : data.blue_season_matches;
+          const sign = delta > 0 ? '+' : '';
+          eloBox.innerHTML = `<strong>La Scalata (Stagione 1):</strong> Elo <span style="color:${delta >= 0 ? '#4ade80' : '#f87171'}; font-weight:900;">${sign}${delta}</span> → <strong>${newElo}</strong> • Partite mese: <strong>${matches}/5</strong>`;
+          eloBox.style.display = 'block';
+        }
+        await this.refreshProfile();
+      }
+    } catch (e) {
+      console.warn('record_match_result exception:', e);
+      s._loggedToDb = false;
+    }
+  }
+};
+
 const Net = {
   matchId: new URLSearchParams(window.location.search).get('match'),
   myTeam: new URLSearchParams(window.location.search).get('team') === 'blue' ? 'blue' : 'red',
@@ -3722,6 +3848,7 @@ const Net = {
     window.history.replaceState({}, '', url);
 
     Game.init(true);
+    Account.bindToGameState();
     await this.pushState();
     this.listen();
     this.updateModalUI();
@@ -3979,10 +4106,12 @@ window.addEventListener('online', () => {
 
 window.onload = async () => {
   Game.init(true);
+  await Account.init();
   if (Net.isOnline()) {
     Net.updateModalUI();
     const loaded = await Net.loadInitialState(false);
-    if (!loaded && Net.myTeam === 'red') {
+    Account.bindToGameState();
+    if ((!loaded && Net.myTeam === 'red') || (loaded && Net.myTeam === 'blue' && Account.user && !Game.state.bluePlayerId)) {
       await Net.pushState();
     }
     Net.listen();
